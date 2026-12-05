@@ -1,0 +1,35 @@
+{
+  "source": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/raw/meta_categories/meta_Electronics.jsonl",
+  "rows_scanned": 264097,
+  "megabytes_read": 944,
+  "filter": {
+    "min_ratings": 300,
+    "needs": "title, features, price",
+    "per_category_cap": 130
+  },
+  "candidates_after_filter": 21174,
+  "products_kept": 1882,
+  "by_category": {
+    "Wearable Technology": 130,
+    "Computers & Accessories": 130,
+    "Portable Audio & Video": 130,
+    "Headphones, Earbuds & Accessories": 130,
+    "Accessories & Supplies": 130,
+    "eBook Readers & Accessories": 130,
+    "Camera & Photo": 130,
+    "Television & Video": 130,
+    "Car & Vehicle Electronics": 130,
+    "Security & Surveillance": 130,
+    "GPS, Finders & Accessories": 130,
+    "Home Audio": 130,
+    "Power Accessories": 130,
+    "Household Batteries, Chargers & Accessories": 78,
+    "Video Projectors": 72,
+    "Vehicle Electronics Accessories": 42
+  },
+  "price_range_usd": [
+    2.95,
+    2879.0
+  ],
+  "seconds": 119
+}
