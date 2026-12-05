@@ -40,8 +40,11 @@ def check(case, res):
                       for m in re.findall(r"\$\s?(\d[\d,]*\.?\d*)", h["chunk"]["text"])}
         ans_prices = {norm_price(m) for m in re.findall(r"\$\s?(\d[\d,]*\.?\d*)", res["answer"])
                       if m.strip(".,")}
-        out["prices_grounded"] = ans_prices <= src_prices
-        out["ungrounded_prices"] = sorted(ans_prices - src_prices)
+        # amounts the user typed ("under $50") are budgets, not product facts
+        q_prices = {norm_price(m) for m in re.findall(r"\$\s?(\d[\d,]*\.?\d*)", case["q"])
+                    if m.strip(".,")}
+        out["prices_grounded"] = ans_prices <= (src_prices | q_prices)
+        out["ungrounded_prices"] = sorted(ans_prices - src_prices - q_prices)
     out["decision_ok"] = (res["status"] == "answered") == (case["expect"] == "answer")
     return out
 
@@ -50,7 +53,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--retrieval-only", action="store_true")
     ap.add_argument("--tag", default="final")
-    ap.add_argument("--prompt", default="v3", choices=["v1", "v2", "v3"])
+    ap.add_argument("--prompt", default="v4", choices=["v1", "v2", "v3", "v4"])
     ap.add_argument("--min-score", type=float, default=None,
                     help="override the retrieval gate (0 disables it)")
     args = ap.parse_args()
