@@ -1,0 +1,12 @@
+{
+  "products": 1882,
+  "chunks": 5619,
+  "chunks_per_product": 2.99,
+  "chunk_chars": 800,
+  "chunk_overlap": 120,
+  "avg_chunk_chars_with_header": 938,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "dimensions": 384,
+  "vector_store": "FAISS IndexFlatIP (cosine on normalised vectors)",
+  "build_seconds": 2912
+}
