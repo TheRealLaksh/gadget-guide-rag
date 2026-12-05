@@ -73,6 +73,11 @@ listed prices right; GadgetGuide got 10 of 10.
   (resend last turns); reviews for "is it durable?"; RAGAS faithfulness; INR prices.
 - "90% of bad answers are bad retrieval" (RAG session): our two real failures are both retrieval.
 
+## Run-to-run variation (be honest if asked)
+LLM outputs vary between runs. A second full run (files `eval/*_run2.*`) gave the same conclusions:
+plain Gemini again got 1/10 prices right (8 refusals, 1 wrong guess vs 6 and 3 the first time), GadgetGuide
+10/10; prompt v1 again 65% decisions, 35% cited (vs 31%). The deck quotes the first run.
+
 ## Likely curveballs
 - **Is this naive RAG?** Yes, naive RAG plus a guardrail and metadata filter; faculty said naive is fine.
 - **Does it remember the chat?** No. Each question is independent (API calls are stateless); memory is a
