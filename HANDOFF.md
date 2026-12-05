@@ -64,6 +64,8 @@ Target users: online shoppers comparing electronics who want spec/price/rating a
 - Keep the 0.60 gate: off-topic max 0.578, answerable min 0.668 on the test set.
 
 ## Session log
+- 2026-12-05 19:23: presentation script (docs/PRESENTATION_SCRIPT.md + PDF), 2 slides per member, also in deck notes
+  (`python deck/script_to_notes.py` then rebuild; `python deck/script_to_pdf.py` for the PDF). LMS copy has the older notes; slides identical.
 - 2026-12-05 19:20: live app re-verified (answer + decline), submitted on Coach LMS (confirmed "Submission Received").
 - 2026-12-05 19:15: LMS sync (no new changes), faculty expectations mined from S8-S18 transcripts: deck now names
   Amazon as company and uses course terms; viva prep sheet added; files copied to OneDrive Study folder.
