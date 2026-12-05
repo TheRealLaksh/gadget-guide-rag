@@ -1,0 +1,120 @@
+{
+  "summary": {
+    "plain_llm_price_correct": "1/10",
+    "plain_llm_refused": "6/10",
+    "plain_llm_wrong_price": "3/10",
+    "rag_price_correct": "10/10"
+  },
+  "rows": [
+    {
+      "product": "Huasiru Case for Kindle Paperwhite Gens Prior to 2018 (Model No. DP75SDI & EY21) Cover wit",
+      "true_price": 17.99,
+      "true_rating": 4.6,
+      "plain_answer": "19.99",
+      "plain_price_correct": false,
+      "rag_status": "answered",
+      "rag_answer": "The Huasiru Case for Kindle Paperwhite Gens Prior to 2018 (Model No. DP75SDI & EY21) is listed at $17.99 with a 4.6/5 rating from 5,247 ratings [1].",
+      "rag_price_correct": true,
+      "plain_refused": false
+    },
+    {
+      "product": "EBODA Shower Bluetooth Waterproof Speaker, IPX7 Floating Portable Wireless Small Speakers ",
+      "true_price": 26.99,
+      "true_rating": 4.6,
+      "plain_answer": "I do not have access to real-time internet data to provide current Amazon prices and ratings.",
+      "plain_price_correct": false,
+      "rag_status": "answered",
+      "rag_answer": "The EBODA Shower Bluetooth Waterproof Speaker is listed at $26.99 with a 4.6/5 rating from 10,096 ratings [1].",
+      "rag_price_correct": true,
+      "plain_refused": true
+    },
+    {
+      "product": "Canon IVY Mini Photo Printer for Smartphones (Mint Green) - Sticky-back prints, Pocket-siz",
+      "true_price": 99.99,
+      "true_rating": 4.7,
+      "plain_answer": "Based on standard listings for the Canon IVY Mini Photo Printer (Mint Green):\n\n* **Listed Amazon Price:** $99.95\n* **Average Customer Rating:** 4.4 out of 5 stars",
+      "plain_price_correct": false,
+      "rag_status": "answered",
+      "rag_answer": "The Canon IVY Mini Photo Printer for Smartphones (Mint Green) is listed at $99.99 with a rating of 4.7/5 from 13,680 ratings [1].",
+      "rag_price_correct": true,
+      "plain_refused": false
+    },
+    {
+      "product": "HiLetgo 10pcs 18650 Battery Clip 18650 Battery Holder 18650 Batteries Case for 18650 Batte",
+      "true_price": 7.99,
+      "true_rating": 4.4,
+      "plain_answer": "I do not have access to real-time information or live internet data to provide the current Amazon price and customer rating for this product.",
+      "plain_price_correct": false,
+      "rag_status": "answered",
+      "rag_answer": "The HiLetgo 10pcs 18650 Battery Clip Holder is listed at $7.99 with an average customer rating of 4.4/5 from 931 ratings [1].",
+      "rag_price_correct": true,
+      "plain_refused": true
+    },
+    {
+      "product": "Smart Watch for Men Fitness Tracker: (Answer/Make Call) IP68 Waterproof Smartwatch for And",
+      "true_price": 54.99,
+      "true_rating": 4.0,
+      "plain_answer": "$29.99 and 4.4 out of 5 stars.",
+      "plain_price_correct": false,
+      "rag_status": "answered",
+      "rag_answer": "The niizero Smart Watch for Men Fitness Tracker is listed at $54.99 with a 4.0/5 rating from 3,231 ratings [3].",
+      "rag_price_correct": true,
+      "plain_refused": false
+    },
+    {
+      "product": "Seagate Expansion 16TB External Hard Drive HDD - USB 3.0, with Rescue Data Recovery Servic",
+      "true_price": 249.99,
+      "true_rating": 4.7,
+      "plain_answer": "I do not have access to real-time pricing and reviews on Amazon.",
+      "plain_price_correct": false,
+      "rag_status": "answered",
+      "rag_answer": "The Seagate Expansion 16TB External Hard Drive HDD - USB 3.0, with Rescue Data Recovery Services is listed at $249.99 with a rating of 4.7/5 stars from 114,665 ratings [1].",
+      "rag_price_correct": true,
+      "plain_refused": true
+    },
+    {
+      "product": "Mini Projector with 5G WiFi and Bluetooth, ALVAR 15000L 450 ANSI Native 1080P Portable Pro",
+      "true_price": 119.99,
+      "true_rating": 4.4,
+      "plain_answer": "I do not have access to real-time data or current Amazon listings to provide the live price and rating for this specific product.",
+      "plain_price_correct": false,
+      "rag_status": "answered",
+      "rag_answer": "The ALVAR Mini Projector with 5G WiFi and Bluetooth is listed at $119.99 with a 4.4/5 average customer rating [1].",
+      "rag_price_correct": true,
+      "plain_refused": true
+    },
+    {
+      "product": "Garmin 010-02376-00 Varia RTL515, Cycling Rearview Radar with Tail Light, Visual and Audib",
+      "true_price": 199.99,
+      "true_rating": 4.8,
+      "plain_answer": "199.99 and 4.8",
+      "plain_price_correct": true,
+      "rag_status": "answered",
+      "rag_answer": "The Garmin 010-02376-00 Varia RTL515 Cycling Rearview Radar with Tail Light is listed at $199.99 with a rating of 4.8/5 from 2,773 ratings [1].",
+      "rag_price_correct": true,
+      "plain_refused": false
+    },
+    {
+      "product": "Arvok 11 11.6 12 Inch Laptop Sleeve Multi-Color & Size Choices Case/Water-Resistant Neopre",
+      "true_price": 10.99,
+      "true_rating": 4.6,
+      "plain_answer": "I do not have access to real-time internet data to provide the current Amazon price and average customer rating for this product.",
+      "plain_price_correct": false,
+      "rag_status": "answered",
+      "rag_answer": "The Arvok 11 11.6 12 Inch Laptop Sleeve is listed at $10.99 with an average customer rating of 4.6/5 from 54,722 ratings [1].",
+      "rag_price_correct": true,
+      "plain_refused": true
+    },
+    {
+      "product": "MoKo Sleeve Bag Fits with Kindle Voyage,Kindle Paperwhite (Not 6.8 Inch), All-New Kindle 2",
+      "true_price": 14.99,
+      "true_rating": 4.3,
+      "plain_answer": "I do not have real-time access to current Amazon prices and ratings.",
+      "plain_price_correct": false,
+      "rag_status": "answered",
+      "rag_answer": "The MoKo Sleeve Bag (Product [1]) is listed at $14.99 with an average customer rating of 4.3/5 from 548 ratings [1].",
+      "rag_price_correct": true,
+      "plain_refused": true
+    }
+  ]
+}

@@ -6,3 +6,4 @@ data/raw/
 .venv/
 .claude/settings.local.json
 deck/node_modules/
+deck/render/

@@ -1,0 +1,60 @@
+{
+  "members": ["Aryan Rao", "Mark Patel", "Saiansh Kathuria", "Laksh Pradhwani", "Sachit Chopra"],
+  "problem": "Buying electronics online means comparing hundreds of near-identical listings. General chatbots answer fast, but they state specs and prices from memory: often outdated, sometimes invented, and never with a source to check.",
+  "users": "Online shoppers, especially students and first-time buyers, choosing earbuds, chargers, cameras, e-readers, TVs, projectors and wearables, who want quick answers they can verify.",
+  "evidence_note": "We asked Gemini (no retrieval) and GadgetGuide for the listed price of 10 random catalogue products. Plain Gemini refused 6 times and guessed wrong 3 times (e.g. $29.99 for a $54.99 item). GadgetGuide quoted all 10 from the data, with the listing as its source.",
+  "pipeline_takeaway": "Two layers stop hallucination: the similarity gate rejects off-topic questions before the LLM runs, and the prompt forces citations or an explicit NOT_IN_DATA.",
+  "choices": [
+    ["Chunk 800 chars, 120 overlap", "Fixed 256-token chunks with no header", "About 3 chunks per product (~230 tokens each, under the model's 512 limit); the product header on every chunk lets each one be attributed and cited"],
+    ["bge-small-en-v1.5", "all-MiniLM-L6-v2; OpenAI embeddings", "Stronger on the public MTEB retrieval benchmark than MiniLM at a similar size; free, local, no API quota"],
+    ["FAISS flat (exact)", "Chroma; approximate HNSW index", "5,619 vectors: exact search returns in milliseconds, and the index is two files committed to the repo"],
+    ["top-5 products from top-40 chunks", "top-5 raw chunks", "With ~3 chunks per product, raw top-5 can repeat one listing; deduplicating guarantees 5 different products"],
+    ["Similarity gate + NOT_IN_DATA", "Prompt-only refusal", "The gate is cheap and deterministic; the prompt catches in-domain questions the data can't answer"],
+    ["Gemini flash, fallback to flash-lite", "One paid model", "Free tier; falling back on rate limits keeps the live demo up. Default temperature: 0.1 broke Gemini 3"]
+  ],
+  "prompts": [
+    {"label": "v1: naive", "prompt": "\"You are a helpful assistant. Use the context below to answer the user's question.\" (no similarity gate)", "metric": "65%", "metric_label": "correct decisions", "finding": "Declined 0 of 9 bad questions (it chatted about Delhi weather), and only 31% of answers cited a source."},
+    {"label": "v2: grounded", "prompt": "\"Answer using only the SOURCES. Cite sources like [1]. If not in the sources, reply NOT_IN_DATA.\"", "metric": "81%", "metric_label": "correct decisions", "finding": "Declines work, but 5 answerable questions were refused and 1 answer had no citations (92% valid)."},
+    {"label": "v3: strict rules", "prompt": "v2 + six rules: no outside knowledge, cite every fact, USD 'listed at', 2-4 options, decline unstated facts, under 150 words", "metric": "77%", "metric_label": "correct decisions", "finding": "Citations 100%, but over-refusal got worse: 6 of 17 answerable questions declined."},
+    {"label": "v4: final", "prompt": "v3 + 'answer the part the sources cover and say what's missing'; decline only when no source is relevant", "metric": "88%", "metric_label": "correct decisions", "finding": "Still 100% of bad questions declined, 100% valid citations, 100% grounded prices."}
+  ],
+  "demo_queries": [
+    "Which wireless earbuds under $50 have the best rating?",
+    "Compare Kindle e-readers in the catalogue",
+    "What is the price of the iPhone 17 Pro in India?  (should decline)"
+  ],
+  "demo_link": "Live app: gadgetguide-group2.streamlit.app\nCode: github.com/TheRealLaksh/gadget-guide-rag",
+  "metric_notes": "Hit@5: an expected product type is in the top 5 sources. Decision: answered vs declined matches the label. Citations: every [n] points to a shown source. Prices: every $ figure in an answer appears in its sources. Label check: Ring doorbells aren't in the data, so that decline was correct: true accuracy 24/26 (92%).",
+  "failures": [
+    ["Prompt v3 declined 6 of 17 answerable questions (e.g. 'Which Kindle models are in the catalogue?')", "Rule 'decline if the sources don't contain the information' read as 'can't see the whole catalogue'", "Prompt v4: answer the part the sources cover, decline only when nothing is relevant (77% to 88%)"],
+    ["'Cheap AA batteries that last long' declined", "Dense search ranked AA chargers and testers above the AA batteries that are in the catalogue", "Hybrid search: add BM25 keyword scores, plus a product-type filter"],
+    ["'Highest-capacity power bank' declined", "Only 4 power banks in the catalogue; 'portable power' matched travel adapters", "Widen category coverage; hybrid search for product nouns"],
+    ["JBL Tune 510BT (on-ear) listed as 'earbuds'", "Generator trusted retrieval order over the product type", "Product-type check in the prompt or a metadata filter"],
+    ["'Ring doorbell resolution' marked as a failure", "Our test label was wrong: no Ring doorbell is in the data, so declining was right", "Verify every label against the data before scoring"]
+  ],
+  "ai_errors": [
+    "'gemini-flash-latest' silently became gemini-3.8-flash and stopped mid-answer at temperature 0.1; fixed by using the default temperature",
+    "First data pull kept Amazon promo buckets ('samsung_tradein', 'Customers Keep It - 50%') and warranty plans; fixed with a category whitelist",
+    "Our grounding metric flagged '$50' as a hallucinated price; it was the user's own budget",
+    "A test command lost '$50' from the question, and the model rightly declined; we caught it by reading the raw output"
+  ],
+  "recommendation": "GadgetGuide is ready for spec, price and rating questions: on our test set it declined every out-of-scope or bait question and every price it quoted matched the data. Before covering accessory-heavy categories, add hybrid keyword search and product-type filters.",
+  "next_steps": [
+    "Hybrid BM25 + dense retrieval and product-type filters",
+    "Add customer reviews so it can answer 'is it durable?' questions",
+    "Grow the test set to 100 labelled queries, checked against the data",
+    "Refresh the catalogue and show prices in INR for Indian shoppers"
+  ],
+  "notes": {
+    "title": "Presenter 1 (Aryan): Hi, we are Group 2. Our industry is consumer electronics and we built GadgetGuide, a RAG chatbot that only answers from real product data. (15 seconds)",
+    "problem": "Presenter 1: The problem, the users, and our evidence that a plain LLM gets prices wrong. (40 seconds)",
+    "dataset": "Presenter 2 (Mark): Where the data comes from and how we filtered it: Amazon Reviews 2023, a public research dataset from UCSD's McAuley Lab. Streamed, filtered for popular products with full listings, balanced across 16 categories. (40 seconds)",
+    "pipeline": "Presenter 3 (Saiansh): Walk the six stages left to right. Stress the two anti-hallucination layers. (40 seconds)",
+    "choices": "Presenter 3: One line on each decision and the alternative we rejected. (25 seconds)",
+    "prompts": "Presenter 4 (Laksh): Show how each prompt version changed the measured behaviour. (30 seconds)",
+    "demo": "Presenter 4: Run the three demo questions live; if Wi-Fi fails, use this screenshot and the backup recording. (60 seconds)",
+    "testing": "Presenter 5 (Sachit): Test set design and the headline numbers. (30 seconds)",
+    "errors": "Presenter 5: The failures, their causes and fixes. (25 seconds)",
+    "close": "Presenter 5: Recommendation and next steps, then questions. (15 seconds)"
+  }
+}

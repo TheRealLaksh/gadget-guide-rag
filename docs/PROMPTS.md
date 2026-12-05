@@ -22,5 +22,18 @@ prices in USD as "listed at" with no conversion; 2-4 options for recommendations
 unrelated questions, products not in the sources and facts the sources don't state; under 150 words.
 Used together with the similarity gate (`MIN_SCORE`).
 
-## Results
-(filled in from the evaluation runs below)
+## v4: final
+v3, plus: treat the sources as the available products, recommend the 2-4 that fit and ignore
+off-type or over-budget ones, answer the part the sources cover and say what's missing, and use
+NOT_IN_DATA only when no source is relevant (or for future prices, release dates, repair costs).
+
+## Results (same 26 queries; v2-v4 with the 0.60 similarity gate)
+| Version | Correct decisions | Bad questions declined | Valid citations | What we learned |
+|---|---|---|---|---|
+| v1 naive, no gate | 65% (17/26) | 0/9 | 31% | Never declines: replies "the sources don't mention the weather in Delhi" instead |
+| v2 grounded | 81% (21/26) | 9/9 | 92% | Declines work; 5 answerable questions refused, 1 answer uncited |
+| v3 strict rules | 77% (20/26) | 9/9 | 100% | Over-refusal got worse (6/17): "can't see the whole catalogue" read as "no answer" |
+| v4 final | 88% (23/26) | 9/9 | 100% | Partial answers fix over-refusal; prices 100% grounded |
+
+v4 run with a corrected label (no Ring doorbell exists in the data, so its decline was right): 24/26 = 92%.
+Detailed per-query results: `eval/report_v1.md`, `report_v2.md`, `report_v3.md`, `report_final.md`.

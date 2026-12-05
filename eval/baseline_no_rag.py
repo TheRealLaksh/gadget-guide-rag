@@ -20,8 +20,31 @@ PLAIN = ("You are a helpful shopping assistant. Answer the question directly wit
 
 
 def prices(text):
-    return {round(float(m.replace(",", "")), 2) for m in re.findall(r"\$\s?(\d[\d,]*\.?\d*)", text)
-            if m.strip(".,")}
+    # dollar amounts with or without "$" (the plain LLM once wrote "199.99 and 4.8")
+    return {round(float(m.replace(",", "")), 2) for m in re.findall(r"\$?\s?(\d[\d,]*\.\d{2})\b", text)}
+
+
+REFUSAL = re.compile(r"do not have (real-time )?access|don't have access|cannot provide|unable to", re.I)
+
+
+def rescore():
+    """Recompute the summary from saved answers (no API calls)."""
+    path = ROOT / "eval" / "baseline_no_rag.json"
+    d = json.loads(path.read_text(encoding="utf-8"))
+    rows = d["rows"]
+    for r in rows:
+        r["plain_price_correct"] = r["true_price"] in prices(r["plain_answer"])
+        r["plain_refused"] = bool(REFUSAL.search(r["plain_answer"])) and not prices(r["plain_answer"])
+        r["rag_price_correct"] = r["true_price"] in prices(r["rag_answer"])
+    n = len(rows)
+    d["summary"] = {
+        "plain_llm_price_correct": f"{sum(r['plain_price_correct'] for r in rows)}/{n}",
+        "plain_llm_refused": f"{sum(r['plain_refused'] for r in rows)}/{n}",
+        "plain_llm_wrong_price": f"{sum(not r['plain_price_correct'] and not r['plain_refused'] for r in rows)}/{n}",
+        "rag_price_correct": f"{sum(r['rag_price_correct'] for r in rows)}/{n}",
+    }
+    path.write_text(json.dumps(d, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(json.dumps(d["summary"], indent=2))
 
 
 def main():
@@ -62,4 +85,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--rescore" in sys.argv:
+        rescore()
+    else:
+        main()
+        rescore()

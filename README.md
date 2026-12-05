@@ -26,7 +26,14 @@ TVs, projectors, wearables and similar devices.
 | Vector store | FAISS `IndexFlatIP` on normalised vectors | Exact cosine search; a few thousand chunks need no approximate index |
 | Retrieval | top-40 chunks, price filters parsed from the question ("under $50"), best chunk per product, top-5 products | Diverse products instead of 5 chunks of one listing |
 | Gate | Decline if best similarity < `MIN_SCORE` | Stops off-topic questions before the LLM |
-| Generation | Gemini, temperature 0.1, strict grounded prompt with [n] citations and a `NOT_IN_DATA` escape | Second line of defence against hallucination |
+| Generation | Gemini (`gemini-flash-latest`, falls back to `gemini-flash-lite-latest` on rate limits), default temperature, grounded prompt v4 with [n] citations and a `NOT_IN_DATA` escape | Second line of defence against hallucination; temperature 0.1 made Gemini 3 stop mid-answer |
+
+## Results (26-query test set, `eval/report_final.md`)
+- Retrieval hit@5: 94% (16/17 answerable questions)
+- Correct answer-or-decline decisions: 88% (23/26); 92% after correcting one wrong test label
+- Out-of-scope and hallucination-bait questions declined: 100% (9/9)
+- Valid citations and grounded prices in answers: 100%
+- Prompt iterations v1 to v4: `docs/PROMPTS.md`
 
 ## Run
 ```

@@ -34,22 +34,32 @@ Target users: online shoppers comparing electronics who want spec/price/rating a
 - `eval/`: test set (26 queries incl. out-of-scope and hallucination bait), evaluator, reports.
 - `docs/`: prompt iterations and the presentation deck.
 
-## Status
-- Data, chunking, index, pipeline, UI and evaluator written. Deploy and deck in progress.
+## Status (5 Dec 2026, ~15:30)
+- Live and working: https://gadgetguide-group2.streamlit.app (answer + decline both checked in the browser).
+- Final eval (prompt v4 + gate 0.60): hit@5 94%, decisions 88% (92% after label fix), bad questions declined 9/9,
+  citations 100%, prices grounded 100%. No-RAG baseline: plain Gemini 1/10 exact prices vs GadgetGuide 10/10.
+- Deck: `docs/GadgetGuide_Group2_Deck.pptx` (+ `.pdf`), 10 slides with speaker notes, built by `deck/build_deck.js`
+  from the JSON results (`node deck/build_deck.js` with NODE_PATH=deck/node_modules; render check `deck/render.ps1`).
 
 ## Next steps
-1. Laksh: put the Gemini key in `.streamlit/secrets.toml`.
-2. Run eval, tune `MIN_SCORE`, record prompt iterations.
-3. Push repo, deploy on Streamlit Cloud, add key in Secrets.
-4. Build deck, submit deck + link on Coach LMS before 17:00.
+1. Laksh: upload the deck and the link on Coach LMS (End Term resource) before 17:00 today.
+2. Share the deck with the group; agree who presents which slide (suggested split is in the speaker notes).
+3. Before Monday: rehearse 5 minutes; keep `docs/app_screenshot.png` / `app_decline.png` as the offline backup.
+4. Optional improvements (error analysis): hybrid BM25 + dense retrieval, product-type filter.
 
 ## Open questions
-- Teammates: who presents which part (5 minutes, 5 people).
+- Presenter split is only a suggestion (Aryan, Mark, Saiansh, Laksh, Sachit in slide order); confirm with the group.
+- Gemini free tier is ~10 requests/minute per model; the app falls back to flash-lite on 429s. Avoid hammering it live.
 
 ## Decisions not to undo
 - Real public dataset only (no invented products or numbers).
 - Prices stay in USD as listed (dataset is Amazon US); the bot must not convert.
 - No Claude attribution in commits.
+- Index built with fastembed (same library embeds queries in the app). Do not mix in sentence-transformers vectors.
+- Gemini: no forced temperature (0.1 made gemini-3.8-flash stop mid-answer).
+- Keep the 0.60 gate: off-topic max 0.578, answerable min 0.668 on the test set.
 
 ## Session log
-- 2026-12-05: project created; dataset fetched (whitelisted categories), pipeline, UI and eval written.
+- 2026-12-05 15:30: prompt v4, eval v1-v4 + no-RAG baseline, screenshots, deck built and QA'd, README/PROMPTS updated.
+- 2026-12-05 15:00: index built (5,619 chunks), gate calibrated, deployed on Streamlit Cloud.
+- 2026-12-05 14:10: project created; dataset fetched (whitelisted categories), pipeline, UI and eval written.
