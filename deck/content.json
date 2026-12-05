@@ -1,7 +1,7 @@
 {
   "members": ["Aryan Rao", "Mark Patel", "Saiansh Kathuria", "Laksh Pradhwani", "Sachit Chopra"],
   "problem": "Buying electronics online means comparing hundreds of near-identical listings. General chatbots answer fast, but they state specs and prices from memory: often outdated, sometimes invented, and never with a source to check.",
-  "users": "Online shoppers, especially students and first-time buyers, choosing earbuds, chargers, cameras, e-readers, TVs, projectors and wearables, who want quick answers they can verify.",
+  "users": "Company: Amazon's electronics store (our data is real Amazon listings). Users: shoppers, especially students and first-time buyers, choosing earbuds, chargers, cameras, e-readers, TVs and wearables, who want answers they can verify.",
   "evidence_note": "We asked Gemini (no retrieval) and GadgetGuide for the listed price of 10 random catalogue products. Plain Gemini refused 6 times and guessed wrong 3 times (e.g. $29.99 for a $54.99 item). GadgetGuide quoted all 10 from the data, with the listing as its source.",
   "pipeline_takeaway": "Two layers stop hallucination: the similarity gate rejects off-topic questions before the LLM runs, and the prompt forces citations or an explicit NOT_IN_DATA.",
   "choices": [
@@ -24,7 +24,7 @@
     "What is the price of the iPhone 17 Pro in India?  (should decline)"
   ],
   "demo_link": "Live app: gadgetguide-group2.streamlit.app\nCode: github.com/TheRealLaksh/gadget-guide-rag",
-  "metric_notes": "Hit@5: an expected product type is in the top 5 sources. Decision: answered vs declined matches the label. Citations: every [n] points to a shown source. Prices: every $ figure in an answer appears in its sources. Label check: Ring doorbells aren't in the data, so that decline was correct: true accuracy 24/26 (92%).",
+  "metric_notes": "Retrieval: hit@5, an expected product type is in the top 5. Decision: answered vs declined matches the label. Faithfulness (rule-based, not an LLM judge): every [n] points to a shown source and every $ figure appears in its sources. Label fix: no Ring doorbell is in the data, so that decline was right: 24/26 (92%).",
   "failures": [
     ["Prompt v3 declined 6 of 17 answerable questions (e.g. 'Which Kindle models are in the catalogue?')", "Rule 'decline if the sources don't contain the information' read as 'can't see the whole catalogue'", "Prompt v4: answer the part the sources cover, decline only when nothing is relevant (77% to 88%)"],
     ["'Cheap AA batteries that last long' declined", "Dense search ranked AA chargers and testers above the AA batteries that are in the catalogue", "Hybrid search: add BM25 keyword scores, plus a product-type filter"],
@@ -40,9 +40,9 @@
   ],
   "recommendation": "GadgetGuide is ready for spec, price and rating questions: on our test set it declined every out-of-scope or bait question and every price it quoted matched the data. Before covering accessory-heavy categories, add hybrid keyword search and product-type filters.",
   "next_steps": [
-    "Hybrid BM25 + dense retrieval and product-type filters",
-    "Add customer reviews so it can answer 'is it durable?' questions",
-    "Grow the test set to 100 labelled queries, checked against the data",
+    "Hybrid BM25 + dense retrieval (or MMR) and product-type filters",
+    "Conversation memory: resend the last few turns for follow-ups",
+    "Add customer reviews for 'is it durable?' questions; LLM-judge (RAGAS) faithfulness",
     "Refresh the catalogue and show prices in INR for Indian shoppers"
   ],
   "notes": {

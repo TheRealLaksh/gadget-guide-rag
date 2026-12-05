@@ -133,11 +133,11 @@ const pct = (s) => (s || "").split(" ")[0];
   s = pres.addSlide({ masterName: "CONTENT", sectionTitle: "Data and pipeline" });
   s.addText("The RAG pipeline, end to end", { placeholder: "title" });
   const steps = [
-    [pi.PiScissorsDuotone, "Chunk", `${idx.chunk_chars} chars, ${idx.chunk_overlap} overlap, product header on every chunk`],
+    [pi.PiScissorsDuotone, "Chunk", `record-aware: one product, ${idx.chunk_chars} chars, ${idx.chunk_overlap} overlap, header on every chunk`],
     [pi.PiVectorThreeDuotone, "Embed", `bge-small-en-v1.5, ${idx.dimensions}-d, local ONNX`],
-    [pi.PiDatabaseDuotone, "Store", "FAISS flat index, exact cosine"],
-    [pi.PiMagnifyingGlassDuotone, "Retrieve", "top-40 chunks, price filter, best per product, top-5"],
-    [pi.PiShieldCheckDuotone, "Gate", "similarity below threshold = decline, no LLM call"],
+    [pi.PiDatabaseDuotone, "Store", "FAISS flat index, cosine similarity"],
+    [pi.PiMagnifyingGlassDuotone, "Retrieve", "wide then narrow: 40 chunks to 5 products; price metadata filter"],
+    [pi.PiShieldCheckDuotone, "Gate", "guardrail: similarity < 0.60 = decline, no LLM call"],
     [pi.PiChatCircleTextDuotone, "Generate", "Gemini flash, prompt v4: cite [n] or NOT_IN_DATA"],
   ];
   for (let i = 0; i < steps.length; i++) {
