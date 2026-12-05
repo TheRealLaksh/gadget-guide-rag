@@ -115,9 +115,9 @@ def render_result(res):
 # ---------- empty state ----------
 if not st.session_state.history:
     st.markdown("#### Try a question")
-    cols = st.columns(len(EXAMPLES))
-    for col, ex in zip(cols, EXAMPLES):
-        if col.button(ex, use_container_width=True):
+    cols = st.columns(3)
+    for i, ex in enumerate(EXAMPLES):
+        if cols[i % 3].button(ex, use_container_width=True, key=f"ex{i}"):
             st.session_state.pending = ex
             st.rerun()
 

@@ -9,7 +9,7 @@ Target users: online shoppers comparing electronics who want spec/price/rating a
 ## Links
 - Local path: `C:\dev\gadget-guide-rag`
 - Repo: GitHub `TheRealLaksh/gadget-guide-rag` (public, so Streamlit Cloud can deploy it)
-- Live app: (pending Streamlit Community Cloud deploy)
+- Live app: https://gadgetguide-group2.streamlit.app (Streamlit Community Cloud, account thereallaksh, redeploys on every push to main)
 - Dataset: https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023 (meta_Electronics.jsonl)
 - Assessment guidelines (vault): `03 Study/LMS/Linked Docs/Guidelines and Blueprint End Term Examination Sem 1 UGDSAI 30.md`
 
