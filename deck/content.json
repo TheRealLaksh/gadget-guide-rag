@@ -1,22 +1,76 @@
 {
-  "members": ["Aryan Rao", "Mark Patel", "Saiansh Kathuria", "Laksh Pradhwani", "Sachit Chopra"],
+  "members": [
+    "Aryan Rao",
+    "Mark Patel",
+    "Saiansh Kathuria",
+    "Laksh Pradhwani",
+    "Sachit Chopra"
+  ],
   "problem": "Buying electronics online means comparing hundreds of near-identical listings. General chatbots answer fast, but they state specs and prices from memory: often outdated, sometimes invented, and never with a source to check.",
   "users": "Company: Amazon's electronics store (our data is real Amazon listings). Users: shoppers, especially students and first-time buyers, choosing earbuds, chargers, cameras, e-readers, TVs and wearables, who want answers they can verify.",
   "evidence_note": "We asked Gemini (no retrieval) and GadgetGuide for the listed price of 10 random catalogue products. Plain Gemini refused 6 times and guessed wrong 3 times (e.g. $29.99 for a $54.99 item). GadgetGuide quoted all 10 from the data, with the listing as its source.",
   "pipeline_takeaway": "Two layers stop hallucination: the similarity gate rejects off-topic questions before the LLM runs, and the prompt forces citations or an explicit NOT_IN_DATA.",
   "choices": [
-    ["Chunk 800 chars, 120 overlap", "Fixed 256-token chunks with no header", "About 3 chunks per product (~230 tokens each, under the model's 512 limit); the product header on every chunk lets each one be attributed and cited"],
-    ["bge-small-en-v1.5", "all-MiniLM-L6-v2; OpenAI embeddings", "Stronger on the public MTEB retrieval benchmark than MiniLM at a similar size; free, local, no API quota"],
-    ["FAISS flat (exact)", "Chroma; approximate HNSW index", "5,619 vectors: exact search returns in milliseconds, and the index is two files committed to the repo"],
-    ["top-5 products from top-40 chunks", "top-5 raw chunks", "With ~3 chunks per product, raw top-5 can repeat one listing; deduplicating guarantees 5 different products"],
-    ["Similarity gate + NOT_IN_DATA", "Prompt-only refusal", "The gate is cheap and deterministic; the prompt catches in-domain questions the data can't answer"],
-    ["Gemini flash, fallback to flash-lite", "One paid model", "Free tier; falling back on rate limits keeps the live demo up. Default temperature: 0.1 broke Gemini 3"]
+    [
+      "Chunk 800 chars, 120 overlap",
+      "Fixed 256-token chunks with no header",
+      "About 3 chunks per product (~230 tokens each, under the model's 512 limit); the product header on every chunk lets each one be attributed and cited"
+    ],
+    [
+      "bge-small-en-v1.5",
+      "all-MiniLM-L6-v2; OpenAI embeddings",
+      "Stronger on the public MTEB retrieval benchmark than MiniLM at a similar size; free, local, no API quota"
+    ],
+    [
+      "FAISS flat (exact)",
+      "Chroma; approximate HNSW index",
+      "5,619 vectors: exact search returns in milliseconds, and the index is two files committed to the repo"
+    ],
+    [
+      "top-5 products from top-40 chunks",
+      "top-5 raw chunks",
+      "With ~3 chunks per product, raw top-5 can repeat one listing; deduplicating guarantees 5 different products"
+    ],
+    [
+      "Similarity gate + NOT_IN_DATA",
+      "Prompt-only refusal",
+      "The gate is cheap and deterministic; the prompt catches in-domain questions the data can't answer"
+    ],
+    [
+      "Gemini flash, fallback to flash-lite",
+      "One paid model",
+      "Free tier; falling back on rate limits keeps the live demo up. Default temperature: 0.1 broke Gemini 3"
+    ]
   ],
   "prompts": [
-    {"label": "v1: naive", "prompt": "\"You are a helpful assistant. Use the context below to answer the user's question.\" (no similarity gate)", "metric": "65%", "metric_label": "correct decisions", "finding": "Declined 0 of 9 bad questions (it chatted about Delhi weather), and only 31% of answers cited a source."},
-    {"label": "v2: grounded", "prompt": "\"Answer using only the SOURCES. Cite sources like [1]. If not in the sources, reply NOT_IN_DATA.\"", "metric": "81%", "metric_label": "correct decisions", "finding": "Declines work, but 5 answerable questions were refused and 1 answer had no citations (92% valid)."},
-    {"label": "v3: strict rules", "prompt": "v2 + six rules: no outside knowledge, cite every fact, USD 'listed at', 2-4 options, decline unstated facts, under 150 words", "metric": "77%", "metric_label": "correct decisions", "finding": "Citations 100%, but over-refusal got worse: 6 of 17 answerable questions declined."},
-    {"label": "v4: final", "prompt": "v3 + 'answer the part the sources cover and say what's missing'; decline only when no source is relevant", "metric": "88%", "metric_label": "correct decisions", "finding": "Still 100% of bad questions declined, 100% valid citations, 100% grounded prices."}
+    {
+      "label": "v1: naive",
+      "prompt": "\"You are a helpful assistant. Use the context below to answer the user's question.\" (no similarity gate)",
+      "metric": "65%",
+      "metric_label": "correct decisions",
+      "finding": "Declined 0 of 9 bad questions (it chatted about Delhi weather), and only 31% of answers cited a source."
+    },
+    {
+      "label": "v2: grounded",
+      "prompt": "\"Answer using only the SOURCES. Cite sources like [1]. If not in the sources, reply NOT_IN_DATA.\"",
+      "metric": "81%",
+      "metric_label": "correct decisions",
+      "finding": "Declines work, but 5 answerable questions were refused and 1 answer had no citations (92% valid)."
+    },
+    {
+      "label": "v3: strict rules",
+      "prompt": "v2 + six rules: no outside knowledge, cite every fact, USD 'listed at', 2-4 options, decline unstated facts, under 150 words",
+      "metric": "77%",
+      "metric_label": "correct decisions",
+      "finding": "Citations 100%, but over-refusal got worse: 6 of 17 answerable questions declined."
+    },
+    {
+      "label": "v4: final",
+      "prompt": "v3 + 'answer the part the sources cover and say what's missing'; decline only when no source is relevant",
+      "metric": "88%",
+      "metric_label": "correct decisions",
+      "finding": "Still 100% of bad questions declined, 100% valid citations, 100% grounded prices."
+    }
   ],
   "demo_queries": [
     "Which wireless earbuds under $50 have the best rating?",
@@ -26,11 +80,31 @@
   "demo_link": "Live app: gadgetguide-group2.streamlit.app\nCode: github.com/TheRealLaksh/gadget-guide-rag",
   "metric_notes": "Retrieval: hit@5, an expected product type is in the top 5. Decision: answered vs declined matches the label. Faithfulness (rule-based, not an LLM judge): every [n] points to a shown source and every $ figure appears in its sources. Label fix: no Ring doorbell is in the data, so that decline was right: 24/26 (92%).",
   "failures": [
-    ["Prompt v3 declined 6 of 17 answerable questions (e.g. 'Which Kindle models are in the catalogue?')", "Rule 'decline if the sources don't contain the information' read as 'can't see the whole catalogue'", "Prompt v4: answer the part the sources cover, decline only when nothing is relevant (77% to 88%)"],
-    ["'Cheap AA batteries that last long' declined", "Dense search ranked AA chargers and testers above the AA batteries that are in the catalogue", "Hybrid search: add BM25 keyword scores, plus a product-type filter"],
-    ["'Highest-capacity power bank' declined", "Only 4 power banks in the catalogue; 'portable power' matched travel adapters", "Widen category coverage; hybrid search for product nouns"],
-    ["JBL Tune 510BT (on-ear) listed as 'earbuds'", "Generator trusted retrieval order over the product type", "Product-type check in the prompt or a metadata filter"],
-    ["'Ring doorbell resolution' marked as a failure", "Our test label was wrong: no Ring doorbell is in the data, so declining was right", "Verify every label against the data before scoring"]
+    [
+      "Prompt v3 declined 6 of 17 answerable questions (e.g. 'Which Kindle models are in the catalogue?')",
+      "Rule 'decline if the sources don't contain the information' read as 'can't see the whole catalogue'",
+      "Prompt v4: answer the part the sources cover, decline only when nothing is relevant (77% to 88%)"
+    ],
+    [
+      "'Cheap AA batteries that last long' declined",
+      "Dense search ranked AA chargers and testers above the AA batteries that are in the catalogue",
+      "Hybrid search: add BM25 keyword scores, plus a product-type filter"
+    ],
+    [
+      "'Highest-capacity power bank' declined",
+      "Only 4 power banks in the catalogue; 'portable power' matched travel adapters",
+      "Widen category coverage; hybrid search for product nouns"
+    ],
+    [
+      "JBL Tune 510BT (on-ear) listed as 'earbuds'",
+      "Generator trusted retrieval order over the product type",
+      "Product-type check in the prompt or a metadata filter"
+    ],
+    [
+      "'Ring doorbell resolution' marked as a failure",
+      "Our test label was wrong: no Ring doorbell is in the data, so declining was right",
+      "Verify every label against the data before scoring"
+    ]
   ],
   "ai_errors": [
     "'gemini-flash-latest' silently became gemini-3.8-flash and stopped mid-answer at temperature 0.1; fixed by using the default temperature",
@@ -46,15 +120,15 @@
     "Refresh the catalogue and show prices in INR for Indian shoppers"
   ],
   "notes": {
-    "title": "Presenter 1 (Aryan): Hi, we are Group 2. Our industry is consumer electronics and we built GadgetGuide, a RAG chatbot that only answers from real product data. (15 seconds)",
-    "problem": "Presenter 1: The problem, the users, and our evidence that a plain LLM gets prices wrong. (40 seconds)",
-    "dataset": "Presenter 2 (Mark): Where the data comes from and how we filtered it: Amazon Reviews 2023, a public research dataset from UCSD's McAuley Lab. Streamed, filtered for popular products with full listings, balanced across 16 categories. (40 seconds)",
-    "pipeline": "Presenter 3 (Saiansh): Walk the six stages left to right. Stress the two anti-hallucination layers. (40 seconds)",
-    "choices": "Presenter 3: One line on each decision and the alternative we rejected. (25 seconds)",
-    "prompts": "Presenter 4 (Laksh): Show how each prompt version changed the measured behaviour. (30 seconds)",
-    "demo": "Presenter 4: Run the three demo questions live; if Wi-Fi fails, use this screenshot and the backup recording. (60 seconds)",
-    "testing": "Presenter 5 (Sachit): Test set design and the headline numbers. (30 seconds)",
-    "errors": "Presenter 5: The failures, their causes and fixes. (25 seconds)",
-    "close": "Presenter 5: Recommendation and next steps, then questions. (15 seconds)"
+    "title": "Title · Aryan · 15 sec\nSay:\n\"Good morning. We're Group 2, and our industry is consumer electronics.\nWe built GadgetGuide: a chatbot that answers questions about electronics using only real product data.\nIt shows where every answer comes from, and if the data can't answer something, it says so instead of guessing.\"",
+    "problem": "Problem · Aryan · 35 sec\nSay:\n\"When you shop for electronics online, there are hundreds of listings that look almost the same.\nMany people now just ask a chatbot, but normal chatbots answer from memory, so prices and specs can be old or simply made up, and there's no source to check.\nOur company is Amazon's electronics store, and our users are shoppers, mostly students and first-time buyers.\nTo prove the problem, we took 10 random products from our data and asked plain Gemini their price.\nIt got only 1 right: it refused 6 times and guessed wrong 3 times.\nGadgetGuide got all 10 right, with the listing as proof.\nOver to Mark for the data.\"\n\nExtra: \"One wrong guess was $29.99 for a product listed at $54.99. It sounds believable, and that's the danger.\"",
+    "dataset": "Dataset · Mark · 30 sec\nSay:\n\"Our data is Amazon Reviews 2023, a public research dataset from UC San Diego with real Amazon listings.\nWe streamed about 264,000 electronics listings.\nWe kept only products with a title, features, a price and at least 300 ratings: about 21,000.\nThen we took the most-rated products in 16 categories, so the catalogue is balanced: 1,882 products.\nThose were split into 5,619 chunks for search.\"\n\nExtra: \"Our first pull had junk like trade-in promos and warranty plans, so we switched to a list of real product categories.\" · \"Prices are in US dollars as listed; the bot never converts them.\"",
+    "pipeline": "Pipeline · Mark · 35 sec\nSay (left to right):\n\"This is our full RAG pipeline.\nChunk: each product is cut into pieces of about 800 characters with 120 overlap, and every piece starts with the product's name, brand, price and rating, so every chunk knows which product it belongs to.\nEmbed: each chunk becomes a vector of 384 numbers using the bge-small model, running on our own machine.\nStore: the vectors go into FAISS, and we search with cosine similarity.\nRetrieve: we pull the top 40 chunks, keep the best one per product, and pass 5 products on. If you say 'under 50 dollars', it filters by price.\nGate: if even the best match is weak, below 0.60, we decline straight away.\nGenerate: Gemini writes the answer only from those 5 sources and cites them.\nSaiansh will explain why we chose these.\"\n\nExtra: \"The gate and the prompt are two layers that stop hallucination.\"",
+    "choices": "Why these choices · Saiansh · 25 sec\nSay:\n\"Quickly, why each choice.\nThe product header on every chunk means every answer can be traced back to a product.\nbge-small is free, runs on our machine, and does better than MiniLM on retrieval benchmarks.\nWith only 5,600 vectors, exact search in FAISS is instant, and we don't need a database server.\nWe pick 5 different products instead of 5 raw chunks, so you get real options.\nThe gate is free and predictable, and the prompt catches the tricky questions.\"\n\nExtra: \"We use Gemini's default temperature, because at 0.1 the new Gemini model stopped in the middle of answers.\"",
+    "prompts": "Prompt iteration · Saiansh · 30 sec\nSay:\n\"We didn't stop at the first prompt. We tested four versions on the same 26 questions.\nVersion 1 just said 'use the context'. It never refused anything, and even chatted about Delhi weather. 65% correct.\nVersion 2: use only the sources, cite them, otherwise say NOT_IN_DATA. 81%.\nVersion 3 added strict rules, but it became too strict and refused questions it could answer. 77%.\nVersion 4: answer the part you can, and refuse only when nothing is relevant. 88%, and every bad question was still refused.\nOver to Laksh for the live demo.\"",
+    "demo": "Live demo · Laksh · 60 sec\nDo: switch to the app tab. Type these three questions (or click the example buttons).\n\n1. \"Which wireless earbuds under $50 have the best rating?\"\n   Say: \"It found earbuds under 50 dollars, with ratings and prices, and every line has a number like [3].\n   If I open source 3, that's the exact listing it used.\"\n2. \"Compare Kindle e-readers in the catalogue\"\n   Say: \"Comparisons work too, and they're cited the same way.\"\n3. \"What is the price of the iPhone 17 Pro in India?\"\n   Say: \"This isn't in our data, so it clearly declines, and shows the closest matches it found but didn't use.\"\n\nIf Wi-Fi fails: \"We'll use the screenshot on this slide.\" Point at the screenshot and explain the same things.\n\nExtra: switch on \"Show retrieval details\" to show the similarity score and the price filter.",
+    "testing": "Testing · Laksh · 30 sec\nSay:\n\"We tested 26 different questions: spec lookups, budget questions, comparisons, casual wording, off-topic questions and trick questions.\nRetrieval found the right type of product 94% of the time.\nIt made the right call, answer or decline, 88% of the time.\nIt declined 100% of off-topic and trick questions, and every answer had valid citations.\nSachit will cover what went wrong.\"\n\nExtra: \"One of our test labels was wrong: there's no Ring doorbell in the data, so declining was correct.\nThe real score is 92%.\" · \"Faithfulness is checked by rules: every price in an answer must appear in its sources.\"",
+    "errors": "Error analysis · Sachit · 25 sec\nSay:\n\"Here's what failed and why.\nPrompt version 3 refused too much, and version 4 fixed it.\n'Cheap AA batteries' and 'power banks' failed because search pulled chargers and travel adapters. That's a retrieval problem, and the fix is hybrid search: keywords plus vectors.\nIt once called on-ear headphones 'earbuds', and the fix is a product-type filter.\nAnd one 'failure' was actually our own wrong test label.\"\n\nExtra: \"Both real failures were retrieval, not the LLM. Most bad RAG answers come from bad retrieval.\"",
+    "close": "Recommendation · Sachit · 15 sec\nSay:\n\"Our recommendation: GadgetGuide is ready for spec, price and rating questions. It never answered an off-topic question, and every price matched the data.\nNext, we'd add hybrid search, chat memory and customer reviews.\nWhile building, we also caught AI mistakes, like Gemini quietly switching versions, and fixed them.\nThank you, we're happy to take questions.\""
   }
 }
