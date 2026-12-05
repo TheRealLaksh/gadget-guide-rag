@@ -18,6 +18,9 @@ st.markdown("""
 .pill-ok {background:#e6f4ea; color:#1e6b34;}
 .pill-no {background:#fdf1e3; color:#8a4b08;}
 .pill-err {background:#fde8e8; color:#9b1c1c;}
+div.stButton > button {height:auto; min-height:3rem;}
+div.stButton > button p, div.stButton > button div {white-space:normal !important;
+       overflow:visible !important; text-overflow:clip !important; text-align:left;}
 </style>
 """, unsafe_allow_html=True)
 
