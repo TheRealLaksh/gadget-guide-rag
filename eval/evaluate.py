@@ -60,13 +60,16 @@ def main():
     rows = []
     for c in cases:
         t0 = time.time()
+        elapsed = 0.0
         if args.retrieval_only:
             hits, filters, top = retrieve(c["q"])
             res = {"status": "retrieval", "answer": "", "sources": hits,
                    "debug": {"top_score": round(hits[0]["score"], 3) if hits else 0}}
         else:
             res = answer(c["q"], min_score=args.min_score)
-            time.sleep(1.0)  # stay under the free-tier rate limit
+            elapsed = time.time() - t0
+            if res["status"] != "declined" or "LLM" in str(res["debug"].get("decline_reason")):
+                time.sleep(4.0)  # stay under the free-tier rate limit
         r = check(c, res)
         rows.append({
             "id": c["id"], "type": c["type"], "q": c["q"], "expect": c["expect"],
@@ -74,7 +77,8 @@ def main():
             "best_kept_score": round(res["sources"][0]["score"], 3) if res["sources"] else None,
             "decline_reason": res["debug"].get("decline_reason"),
             "top_products": [h["product"]["title"][:70] for h in res["sources"][:3]],
-            "answer": res["answer"], "seconds": round(time.time() - t0, 1), **r,
+            "answer": res["answer"],
+            "seconds": round(elapsed if not args.retrieval_only else time.time() - t0, 1), **r,
         })
         print(f"{c['id']:3} {c['expect']:7} -> {res['status']:9} "
               f"score={rows[-1]['best_kept_score']} hit={r['retrieval_hit']} "

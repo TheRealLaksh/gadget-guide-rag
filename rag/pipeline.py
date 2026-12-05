@@ -27,7 +27,7 @@ EMBED_MODEL = "BAAI/bge-small-en-v1.5"
 
 CANDIDATES = 40     # chunks pulled from FAISS before filtering
 TOP_K = 5           # products passed to the LLM as sources
-MIN_SCORE = 0.62    # retrieval gate, calibrated on the test set (see eval/)
+MIN_SCORE = 0.60    # retrieval gate: off-topic queries scored <= 0.578, answerable >= 0.668 (eval/report_retrieval.md)
 
 DECLINE_TOKEN = "NOT_IN_DATA"
 DECLINE_MESSAGE = ("I can't answer that from GadgetGuide's product catalogue. "
@@ -35,7 +35,7 @@ DECLINE_MESSAGE = ("I can't answer that from GadgetGuide's product catalogue. "
                    "(their specs, features, prices and ratings). Try asking about a product "
                    "type, brand, feature or budget.")
 
-GEMINI_MODELS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"]
+GEMINI_MODELS = ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"]
 
 # Prompt iterations (documented in docs/PROMPTS.md; evaluated with eval/evaluate.py --prompt vN)
 PROMPT_V1 = "You are a helpful assistant. Use the context below to answer the user's question."
@@ -148,7 +148,7 @@ def call_gemini(prompt, api_key, model=None, temperature=0.1, system=None):
         req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                      headers={"Content-Type": "application/json",
                                               "x-goog-api-key": api_key})
-        for attempt in range(3):
+        for attempt in range(4):
             try:
                 with urllib.request.urlopen(req, timeout=60) as r:
                     data = json.loads(r.read())
@@ -157,7 +157,7 @@ def call_gemini(prompt, api_key, model=None, temperature=0.1, system=None):
             except urllib.error.HTTPError as e:
                 last_err = f"{m}: HTTP {e.code} {e.read()[:200]!r}"
                 if e.code == 429 or e.code >= 500:
-                    time.sleep(2 * (attempt + 1))
+                    time.sleep(5 * (attempt + 1))  # free tier: ~10 requests/minute
                     continue
                 break  # 404 (model gone) / 400: try next model
             except Exception as e:  # network
@@ -172,7 +172,15 @@ def get_api_key():
         return key
     try:
         import streamlit as st
-        return st.secrets.get("GEMINI_API_KEY")
+        key = st.secrets.get("GEMINI_API_KEY")
+        if key:
+            return key
+    except Exception:
+        pass
+    try:  # scripts run outside Streamlit
+        import tomllib
+        with (ROOT / ".streamlit" / "secrets.toml").open("rb") as f:
+            return tomllib.load(f).get("GEMINI_API_KEY")
     except Exception:
         return None
 

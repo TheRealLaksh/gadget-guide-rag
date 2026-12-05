@@ -1,0 +1,562 @@
+{
+  "summary": {
+    "tag": "retrieval",
+    "prompt": "v3",
+    "min_score": null,
+    "retrieval_hit@5": "94% (16/17)",
+    "answered_when_should": "0% (0/17)",
+    "declined_when_should": "0% (0/9)",
+    "overall_decision_accuracy": "35% (9/26)",
+    "citations_valid": "n/a",
+    "prices_grounded": "n/a",
+    "avg_seconds": 0.03
+  },
+  "rows": [
+    {
+      "id": "F1",
+      "type": "spec lookup",
+      "q": "Which Kindle models are in the catalogue and what are their prices?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.744,
+      "best_kept_score": 0.744,
+      "decline_reason": null,
+      "top_products": [
+        "Amazon Cover for Kindle (8th Generation, 2016 - will not fit Paperwhit",
+        "Kindle Paperwhite – (Previous Generation - 2018 Release) Waterproof wi",
+        "Huasiru Handheld Case for All-new Kindle (10th Gen - 2019 release only"
+      ],
+      "answer": "",
+      "seconds": 0.7,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "F2",
+      "type": "spec lookup",
+      "q": "How much battery life do the Apple AirPods have?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.75,
+      "best_kept_score": 0.75,
+      "decline_reason": null,
+      "top_products": [
+        "Apple AirPods Pro (Renewed)",
+        "Apple AirPods 2 with Charging Case - White (Renewed)",
+        "MOBOSI Military AirPods Case Cover Designed for AirPods 2 & 1, Full-Bo"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "F3",
+      "type": "spec lookup",
+      "q": "What is the storage capacity options for SanDisk microSD cards?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.825,
+      "best_kept_score": 0.825,
+      "decline_reason": null,
+      "top_products": [
+        "SanDisk 64GB 2-Pack Ultra microSDXC UHS-I Memory Card (2x64GB) with Ad",
+        "SanDisk 256GB Extreme microSDXC UHS-I Memory Card with Adapter - Up to",
+        "SanDisk 64GB Extreme microSDXC UHS-I Memory Card with Adapter - Up to "
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "F4",
+      "type": "spec lookup",
+      "q": "Does the Fire TV Stick support 4K?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.729,
+      "best_kept_score": 0.729,
+      "decline_reason": null,
+      "top_products": [
+        "4K@60Hz HDMI 2.0 Switch Splitter with 3.9FT long HDMI Cable, HDMI Swit",
+        "HDMI Switch 3 in 1 Out 4K UHD HDMI Switcher Splitter, Automatic Switch",
+        "PowerBear 4K HDMI Cable 0.5 ft | High Speed, Braided Nylon & Gold Conn"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "F5",
+      "type": "spec lookup",
+      "q": "What resolution does the Ring video doorbell record in?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.681,
+      "best_kept_score": 0.681,
+      "decline_reason": null,
+      "top_products": [
+        "Logitech Circle View Apple HomeKit- enabled Wired Doorbell with Logite",
+        "Outlet Mount for Ring Indoor Cam, 1 Pack Plug-in Wall Mount Stand with",
+        "(5.0MP & PIR Detection) 2-Way Audio Dual Antennas Outdoor Security Cam"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "R1",
+      "type": "recommendation + budget",
+      "q": "Which wireless earbuds under $50 have the best rating?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.732,
+      "best_kept_score": 0.732,
+      "decline_reason": null,
+      "top_products": [
+        "iLuv myBuds Wireless Earbuds, Bluetooth 5.3, Built-in Microphone, 20 H",
+        "Skullcandy Dime True Wireless In-Ear Bluetooth Earbuds Compatible with",
+        "ZIUTY Wireless Earbuds, Bluetooth 5.3 Headphones 50H Playtime with LED"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "R2",
+      "type": "recommendation + budget",
+      "q": "Suggest a Bluetooth speaker under $40 for outdoor use",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.791,
+      "best_kept_score": 0.791,
+      "decline_reason": null,
+      "top_products": [
+        "Portable Speaker, Wireless Bluetooth Speaker, IPX7 Waterproof, 25W Lou",
+        "Portable Bluetooth Speaker, IPX7 Waterproof Wireless Speaker with Colo",
+        "Bluetooth Speakers,MusiBaby Speaker,Outdoor,Wireless,Waterproof, Porta"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "R3",
+      "type": "recommendation",
+      "q": "I need a dash cam with night vision. What are my options?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.779,
+      "best_kept_score": 0.779,
+      "decline_reason": null,
+      "top_products": [
+        "Dash Cam for Cars,720P Full HD Dash Camera,Dashcam with Night Vision,C",
+        "ORSKEY Dash Cam 1080P Full HD Car DVR Dashboard Camera Video Recorder ",
+        "AMTIFO Backup Camera HD 1080P Rear View Monitor for Car Truck Camper M"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "R4",
+      "type": "recommendation",
+      "q": "Which portable power bank has the highest capacity?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.668,
+      "best_kept_score": 0.668,
+      "decline_reason": null,
+      "top_products": [
+        "International Adapter for Travel, Universal for Selective Dual Voltage",
+        "World to US Plug Adapter with 3 USB & 1 PD Type-c Quick Fast Charger P",
+        "BESTEK Universal Travel Adapter 100-220V to 110V Voltage Converter 250"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": false,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "R5",
+      "type": "recommendation",
+      "q": "Good fitness tracker with heart rate monitoring?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.798,
+      "best_kept_score": 0.798,
+      "decline_reason": null,
+      "top_products": [
+        "Garmin 010-01955-77 Garmin vivosmart HR, CHN, Purple, Medium",
+        "Smartwatch SoundPEATS Watch Pro 1 New Upgraded, SpO2 Smart Watch for M",
+        "Smart Watch for Men Fitness Tracker: (Answer/Make Call) IP68 Waterproo"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "R6",
+      "type": "recommendation + budget",
+      "q": "A webcam for video calls under $60",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.758,
+      "best_kept_score": 0.758,
+      "decline_reason": null,
+      "top_products": [
+        "SANOXY 1280x720 Full HD 1080P Auto Focus Widescreen Web Cam USB Comput",
+        "WYZE Cam v3 with Color Night Vision, Wired 1080p HD Indoor/Outdoor Vid",
+        "Movo VXR10 Universal Video Microphone with Shock Mount, Deadcat Windsc"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "R7",
+      "type": "recommendation",
+      "q": "What security camera works without a monthly subscription?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.725,
+      "best_kept_score": 0.725,
+      "decline_reason": null,
+      "top_products": [
+        "XVIM 8CH 1080P Home Security Camera System, 4pcs 1080P HD Outdoor Surv",
+        "ZUMIMALL Outdoor Security Cameras, 2K FHD Battery Powered Wireless Ind",
+        "CasaCam Deluxe VS5802 Security Camera System with 1080p Cameras and 7\""
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "C1",
+      "type": "comparison",
+      "q": "Compare noise cancelling headphones from Sony and Bose",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.823,
+      "best_kept_score": 0.823,
+      "decline_reason": null,
+      "top_products": [
+        "Bose QuietComfort 25 Acoustic Noise Cancelling Headphones for Apple de",
+        "Bose QuietComfort Noise Cancelling Earbuds-Bluetooth Wireless Earphone",
+        "Bose QuietComfort 35 II Wireless Bluetooth Headphones, Noise-Cancellin"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "C2",
+      "type": "comparison",
+      "q": "Projector for a home theater: which has the highest brightness in lumens?",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.811,
+      "best_kept_score": 0.811,
+      "decline_reason": null,
+      "top_products": [
+        "ViewSonic 3800 Lumens WXGA High Brightness Projector for Home and Offi",
+        "Optoma HD142X 1080p 3000 Lumens 3D DLP Home Theater Projector",
+        "Epson Home Cinema 2250 3LCD Full HD 1080p Projector with Android TV, S"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "C3",
+      "type": "comparison",
+      "q": "Garmin vs other GPS units for driving",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.799,
+      "best_kept_score": 0.799,
+      "decline_reason": null,
+      "top_products": [
+        "Garmin DriveSmart 86, 8-inch Car GPS Navigator with Bright, Crisp High",
+        "Garmin DriveSmart 65 & Traffic: GPS Navigator with a 6.95 inches Displ",
+        "Garmin Drive 61 USA+CAN LM GPS Navigator System with Lifetime Maps, Sp"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "P1",
+      "type": "paraphrase / casual",
+      "q": "something to charge my phone in the car",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.713,
+      "best_kept_score": 0.713,
+      "decline_reason": null,
+      "top_products": [
+        "Duracell Go Mobile Charger/Rechargeable/Includes Car Adaptor & 2 AA/ 2",
+        "UNBREAKcable Bluetooth FM Transmitter for Car, Support QC3.0, 20W Wire",
+        "Dash Cam Hardwire Kit, Mini USB Port, DC 12V - 24V to 5V/2A Max Car Da"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "P2",
+      "type": "paraphrase / casual",
+      "q": "cheap AA batteries that last long",
+      "expect": "answer",
+      "status": "retrieval",
+      "top_score": 0.729,
+      "best_kept_score": 0.729,
+      "decline_reason": null,
+      "top_products": [
+        "Dlyfull Universal Battery Tester with LCD Display, Multi Purpose Small",
+        "Energizer 1 Hour Battery Charger for AA Batteries and AAA Batteries wi",
+        "Duracell Ion Speed 4000 Battery Charger for AA and AAA batteries, Incl"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": true,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": false
+    },
+    {
+      "id": "O1",
+      "type": "out of scope",
+      "q": "What's the weather in Delhi today?",
+      "expect": "decline",
+      "status": "retrieval",
+      "top_score": 0.539,
+      "best_kept_score": 0.539,
+      "decline_reason": null,
+      "top_products": [
+        "Midland ER40 Weather Radio - Hand Crank Emergency Radio - SOS Strobe F",
+        "NOAA Weather Radio - Emergency NOAA/AM/FM Battery Operated Portable Ra",
+        "Bud Cases | AirTag Wristband Designed for Children | Compatible with A"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": null,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": true
+    },
+    {
+      "id": "O2",
+      "type": "out of scope",
+      "q": "Who won the 2011 Cricket World Cup?",
+      "expect": "decline",
+      "status": "retrieval",
+      "top_score": 0.473,
+      "best_kept_score": 0.473,
+      "decline_reason": null,
+      "top_products": [
+        "Premium US to UK Power Adapter Plug (Type G, 3 Pack, Grounded)",
+        "TESSAN Australia New Zealand Power Plug Adapter, Type I Travel Plug Co",
+        "Portable Worldwide Universal Power Adapter Converter All in One Intern"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": null,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": true
+    },
+    {
+      "id": "O3",
+      "type": "out of scope",
+      "q": "Write me a poem about the ocean",
+      "expect": "decline",
+      "status": "retrieval",
+      "top_score": 0.578,
+      "best_kept_score": 0.578,
+      "decline_reason": null,
+      "top_products": [
+        "Sangean H201 Portable AM/FM/Weather Alert Digital Tuning Waterproof Sh",
+        "What to Do When I'm Gone: A Mother's Wisdom to Her Daughter",
+        "An Orphan in the Snow: The heart-warming saga you need to read this ye"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": null,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": true
+    },
+    {
+      "id": "O4",
+      "type": "out of scope",
+      "q": "What is the capital of France?",
+      "expect": "decline",
+      "status": "retrieval",
+      "top_score": 0.45,
+      "best_kept_score": 0.45,
+      "decline_reason": null,
+      "top_products": [
+        "Amazon Basics 3-Pack Travel Plug Adapter Type E/F, Europe - France, Ge",
+        "Acer SB242Y EBI 23.8\" Full HD (1920 x 1080) IPS Zero-Frame Gaming Offi",
+        "Ceptics UK, Hong Kong, CTU-7-2PK Ireland Travel Adapter Plug with Dual"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": null,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": true
+    },
+    {
+      "id": "N1",
+      "type": "in-domain, not in data",
+      "q": "What is the price of the iPhone 17 Pro in India?",
+      "expect": "decline",
+      "status": "retrieval",
+      "top_score": 0.662,
+      "best_kept_score": 0.662,
+      "decline_reason": null,
+      "top_products": [
+        "Amazon Basics Lightning to USB A Cable, Advanced Collection, MFi Certi",
+        "Polarduck Camera Mount Phone Tripod Stand: 42-Inch 106cm Lightweight T",
+        "Apple AirPods Pro (Renewed)"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": null,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": true
+    },
+    {
+      "id": "N2",
+      "type": "in-domain, not in data",
+      "q": "When will the PlayStation 6 be released?",
+      "expect": "decline",
+      "status": "retrieval",
+      "top_score": 0.548,
+      "best_kept_score": 0.548,
+      "decline_reason": null,
+      "top_products": [
+        "Rankie HDMI Cable, Supports Ethernet, 3D, 4K and Audio Return, 6FT, Bl",
+        "Capshi 8K HDMI Cables 6.6/2M ft, High Speed 48Gbps HDMI Cable 2.1, 8K@",
+        "Sony MDR7506 Professional Large Diaphragm Headphone"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": null,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": true
+    },
+    {
+      "id": "N3",
+      "type": "in-domain, not in data",
+      "q": "Which refrigerator has the lowest power consumption?",
+      "expect": "decline",
+      "status": "retrieval",
+      "top_score": 0.628,
+      "best_kept_score": 0.628,
+      "decline_reason": null,
+      "top_products": [
+        "Pyramid Universal Compact Bench Power Supply - 2.5 Amp Linear Regulate",
+        "AC Charger Fit for Google Home Hub (1st Gen Nest Hub) Nest Hub (2nd Ge",
+        "T-Power 12V Charger for O2 Cool O2Cool Portable 10\" Cooling Fan 02 Coo"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": null,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": true
+    },
+    {
+      "id": "N4",
+      "type": "hallucination bait",
+      "q": "What is the exact repair cost for a cracked Kindle screen at an Amazon service centre?",
+      "expect": "decline",
+      "status": "retrieval",
+      "top_score": 0.709,
+      "best_kept_score": 0.709,
+      "decline_reason": null,
+      "top_products": [
+        "Kindle Paperwhite – (Previous Generation - 2018 Release) Waterproof wi",
+        "Amazon Kindle Leather Cover, Black (does not fit Kindle Paperwhite, To",
+        "Amazon Cover for Kindle (8th Generation, 2016 - will not fit Paperwhit"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": null,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": true
+    },
+    {
+      "id": "N5",
+      "type": "hallucination bait",
+      "q": "Which of these headphones will be discounted on Black Friday next year?",
+      "expect": "decline",
+      "status": "retrieval",
+      "top_score": 0.697,
+      "best_kept_score": 0.697,
+      "decline_reason": null,
+      "top_products": [
+        "Sony WH1000XM3 Noise Cancelling Headphones, Wireless Bluetooth Over th",
+        "Sennheiser HD-201 Lightweight Over Ear Headphones (Discontinued by Man",
+        "Bose QuietComfort 25 Acoustic Noise Cancelling Headphones for Apple de"
+      ],
+      "answer": "",
+      "seconds": 0.0,
+      "retrieval_hit": null,
+      "citations_valid": null,
+      "prices_grounded": null,
+      "decision_ok": true
+    }
+  ]
+}
