@@ -64,6 +64,7 @@ Target users: online shoppers comparing electronics who want spec/price/rating a
 - Keep the 0.60 gate: off-topic max 0.578, answerable min 0.668 on the test set.
 
 ## Session log
+- 2026-12-05 22:09: resubmitted on Coach LMS with the final deck (script in speaker notes, 489,659 bytes); text + link unchanged. LMS confirmed.
 - 2026-12-05 19:23: presentation script (docs/PRESENTATION_SCRIPT.md + PDF), 2 slides per member, also in deck notes
   (`python deck/script_to_notes.py` then rebuild; `python deck/script_to_pdf.py` for the PDF). LMS copy has the older notes; slides identical.
 - 2026-12-05 19:20: live app re-verified (answer + decline), submitted on Coach LMS (confirmed "Submission Received").
