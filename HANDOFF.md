@@ -42,10 +42,11 @@ Target users: online shoppers comparing electronics who want spec/price/rating a
   from the JSON results (`node deck/build_deck.js` with NODE_PATH=deck/node_modules; render check `deck/render.ps1`).
 
 ## Next steps
-1. Laksh: upload the deck and the link on Coach LMS (End Term resource). The announcement said 17:00 but the
-   LMS item shows due 23:59 on 5 Dec; it was NOT submitted as of 19:15 (Claude can't pass the LMS captcha and
-   did not use the API). Files ready in OneDrive `Study\Origins Of AI And Chatbot Making - Divij Bajaj\End Term Submission`.
+1. DONE: submitted on Coach LMS (End Term resource) Sat 5 Dec 19:19 IST from Laksh's account (he logged in and
+   asked Claude to submit): description with all links, public deck link, PPTX attached. Resubmission allowed until 23:59 5 Dec.
 2. Everyone reads `docs/VIVA_PREP.md` (viva = 10-15%, RAG questions, per faculty S18).
+3. Mon 7 Dec ~09:00: open https://gadgetguide-group2.streamlit.app once; if Streamlit shows "This app has gone to
+   sleep", click "Yes, get this app back up" and wait ~1 minute. Keep the screenshots as the offline backup.
 2. Share the deck with the group; agree who presents which slide (suggested split is in the speaker notes).
 3. Before Monday: rehearse 5 minutes; keep `docs/app_screenshot.png` / `app_decline.png` as the offline backup.
 4. Optional improvements (error analysis): hybrid BM25 + dense retrieval, product-type filter.
@@ -63,6 +64,7 @@ Target users: online shoppers comparing electronics who want spec/price/rating a
 - Keep the 0.60 gate: off-topic max 0.578, answerable min 0.668 on the test set.
 
 ## Session log
+- 2026-12-05 19:20: live app re-verified (answer + decline), submitted on Coach LMS (confirmed "Submission Received").
 - 2026-12-05 19:15: LMS sync (no new changes), faculty expectations mined from S8-S18 transcripts: deck now names
   Amazon as company and uses course terms; viva prep sheet added; files copied to OneDrive Study folder.
 - 2026-12-05 15:30: prompt v4, eval v1-v4 + no-RAG baseline, screenshots, deck built and QA'd, README/PROMPTS updated.

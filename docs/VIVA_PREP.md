@@ -1,5 +1,8 @@
 # GadgetGuide: viva prep (every member reads this)
 
+**Monday 09:00:** open the live link once. If Streamlit says the app is asleep, click "Yes, get this app back up"
+and wait about a minute, so the demo is warm at 10:00. Backup: `docs/app_screenshot.png`, `docs/app_decline.png`.
+
 Viva is 10-15% of the end-term and is about RAG (faculty, S18). Each answer below is true for our build.
 Live app: https://gadgetguide-group2.streamlit.app · Code: https://github.com/TheRealLaksh/gadget-guide-rag
 
