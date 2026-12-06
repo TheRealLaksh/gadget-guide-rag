@@ -64,6 +64,7 @@ Target users: online shoppers comparing electronics who want spec/price/rating a
 - Keep the 0.60 gate: off-topic max 0.578, answerable min 0.668 on the test set.
 
 ## Session log
+- 2026-12-07 04:20: UI restyle of app.py to the presentation's analog-theatre look (STIX Two Text serif, charcoal stage with blue horizon, ivory source cards, spectrum ribbon, text-link examples). UI only; rag/pipeline.py untouched. Web deck in presentation/ (Vercel project gadgetguide-group2-deck, root dir presentation).
 - 2026-12-07 02:40: UI-only restyle of app.py (receipt-style source cards, status stamps, timing, [n] highlighting, dark theme in .streamlit/config.toml) and an in-memory answer cache for repeated questions (errors never cached). rag/pipeline.py untouched, so eval numbers still hold. Presentation web deck lives in a separate repo deployed on Vercel.
 - 2026-12-05 22:09: resubmitted on Coach LMS with the final deck (script in speaker notes, 489,659 bytes); text + link unchanged. LMS confirmed.
 - 2026-12-05 19:23: presentation script (docs/PRESENTATION_SCRIPT.md + PDF), 2 slides per member, also in deck notes

@@ -15,43 +15,46 @@ import streamlit as st
 from rag.pipeline import MIN_SCORE, TOP_K, answer, get_api_key, load_embedder, load_store
 
 ROOT = Path(__file__).parent
-st.set_page_config(page_title="GadgetGuide · answers with receipts", page_icon="🧾", layout="wide")
+st.set_page_config(page_title="GadgetGuide · answers with receipts", page_icon="📺", layout="wide")
 
 st.markdown("""
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#F1EFE9;--ink:#1d1d1b;--fade:#86837b;--hl:#FFE14D;--pen:#D63A2A;--stamp:#3346B8;--on:#ECEAE4;--mute:#8F8C85}
-html, body, [data-testid="stAppViewContainer"], .stMarkdown, p, li {font-family:"IBM Plex Sans",system-ui,sans-serif}
-.block-container{max-width:1120px;padding-top:2.2rem}
-h1,h2,h3{font-family:"IBM Plex Sans Condensed",sans-serif !important;letter-spacing:-.01em}
-.gg-hero h1{font-size:64px;line-height:1;margin:0 0 .35rem;font-weight:700}
-.gg-hero p{color:#c9c6bf;font-size:19px;margin:0}
-.gg-kick{font:600 13px "IBM Plex Mono",monospace;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
-.gg-stats{display:flex;flex-wrap:wrap;gap:10px;margin:1rem 0 .4rem}
-.gg-stats span{font:500 13px "IBM Plex Mono",monospace;color:var(--on);border:1px solid #3a3b3e;border-radius:6px;padding:5px 10px}
-.gg-stats b{color:var(--hl);font-weight:600}
-.gg-stamp{display:inline-block;font:600 13px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;border:2px solid currentColor;border-radius:5px;padding:4px 9px 3px;transform:rotate(-2deg);margin:0 10px 8px 0}
-.gg-ok{color:#7ee0a8}.gg-no{color:#ff8a76}.gg-err{color:#ffb454}
-.gg-meta{font:400 12.5px "IBM Plex Mono",monospace;color:var(--mute)}
-.gg-ans{font-size:17px;line-height:1.6}
-.gg-cite{font:600 .8em "IBM Plex Mono",monospace;color:#1d1d1b;background:var(--hl);border-radius:3px;padding:0 4px;margin:0 1px}
-.gg-src-h{font:600 12.5px "IBM Plex Mono",monospace;color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin:1.1rem 0 .5rem}
-.gg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 12px;padding-bottom:12px}
-.gg-card{position:relative;background:var(--paper);color:var(--ink);padding:14px 15px 16px;font:400 13.5px/1.45 "IBM Plex Mono",monospace;box-shadow:0 14px 24px -12px rgba(0,0,0,.7)}
-.gg-card:after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:linear-gradient(135deg,var(--paper) 50%,transparent 50%) 0 0/8px 8px,linear-gradient(225deg,var(--paper) 50%,transparent 50%) 0 0/8px 8px;background-repeat:repeat-x}
-.gg-card.unused{opacity:.62}
-.gg-card .n{font-weight:600;color:var(--stamp)}
-.gg-card .t{font-family:"IBM Plex Sans",sans-serif;font-weight:500;font-size:14px;margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.gg-card .r{display:flex;justify-content:space-between;gap:8px;border-top:1px dashed rgba(0,0,0,.25);padding-top:5px;margin-top:5px}
-.gg-card .r b{font-weight:600}
-.gg-card .f{color:var(--fade)}
-.gg-card a{color:var(--stamp);text-decoration:none;font-weight:600}
-.gg-sim{height:5px;background:rgba(0,0,0,.08);margin-top:7px}.gg-sim i{display:block;height:100%;background:#1d1d1b}
-div.stButton > button{height:auto;min-height:3.2rem;border-radius:8px;border:1px solid #3a3b3e;background:rgba(255,255,255,.03);text-align:left}
-div.stButton > button:hover{border-color:var(--hl);color:var(--hl)}
-div.stButton > button p{white-space:normal !important;text-align:left;font-size:15px}
+:root{--stage:#202120;--ivory:#ece8d2;--ink:#34362f;--blue:#251a83;--teal:#7daba5;--mauve:#b77e9b;--rust:#bd8063;--gold:#c5ad71;--text:#fcf9f3;--dim:#a9a596}
+html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"], .stMarkdown, p, li, label, input, textarea, button {font-family:"STIX Two Text",Georgia,serif !important}
+[data-testid="stAppViewContainer"]{background:linear-gradient(to bottom,#202120 0%,#202120 62%,#251a83 140%) fixed}
+[data-testid="stAppViewContainer"]::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.block-container{max-width:1080px;padding-top:2.4rem}
+h1,h2,h3{font-family:"STIX Two Text",Georgia,serif !important;font-weight:400 !important;letter-spacing:0}
+.gg-kick{font-style:italic;color:var(--dim);font-size:16px}
+.gg-hero h1{font-size:46px;line-height:1.12;margin:.2rem 0 .4rem;font-weight:400}
+.gg-hero p{color:#d9d5c8;font-size:19px;margin:0}
+.gg-rib{display:block;width:100%;height:64px;margin:18px 0 6px}
+.gg-stats{font-size:15.5px;color:var(--dim);font-style:italic}
+.gg-stats b{color:var(--gold);font-style:normal;font-weight:400}
+.gg-stamp{font-style:italic;font-size:16px;margin-right:12px}
+.gg-stamp:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px;background:currentColor}
+.gg-ok{color:var(--teal)}.gg-no{color:#e09a86}.gg-err{color:var(--gold)}
+.gg-meta{font-size:14.5px;color:var(--dim);font-style:italic}
+.gg-ans{font-size:18px;line-height:1.6}
+.gg-cite{color:var(--gold);font-size:.9em}
+.gg-src-h{font-style:italic;color:var(--dim);font-size:16px;margin:1.2rem 0 .55rem}
+.gg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:0;border-top:1px solid rgba(236,232,210,.25)}
+.gg-card{background:var(--ivory);color:var(--ink);padding:14px 16px 15px;font-size:15px;line-height:1.42;border-right:1px solid rgba(52,54,47,.2);border-bottom:1px solid rgba(52,54,47,.2)}
+.gg-card.unused{background:#bdb9a4;opacity:.75}
+.gg-card .n{color:var(--blue)}
+.gg-card .t{font-size:16px;margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gg-card .r{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(52,54,47,.2);padding-top:5px;margin-top:5px}
+.gg-card .f{color:#6f6c5f;font-style:italic}
+.gg-card a{color:var(--blue)}
+.gg-sim{height:3px;background:rgba(52,54,47,.12);margin-top:8px}.gg-sim i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--mauve),var(--rust),var(--gold))}
+div.stButton > button{height:auto;min-height:2.8rem;border:0 !important;background:transparent !important;padding:4px 0 !important;justify-content:flex-start;box-shadow:none !important}
+div.stButton > button p{white-space:normal !important;text-align:left;font-size:17px;color:var(--text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+div.stButton > button:hover p{color:var(--gold)}
+div.stButton > button > div{justify-content:flex-start !important}
+[data-testid="stSidebar"] div.stButton > button{border:1px solid rgba(236,232,210,.3) !important;padding:6px 12px !important;justify-content:center}
+[data-testid="stSidebar"] div.stButton > button p{text-decoration:none}
 [data-testid="stChatMessage"]{background:transparent}
-[data-testid="stSidebar"] .gg-kick{margin-top:.8rem}
 </style>
 """, unsafe_allow_html=True)
 
@@ -116,11 +119,11 @@ with st.sidebar:
 # ---------- header ----------
 st.markdown(f"""
 <div class="gg-hero">
-  <div class="gg-kick">Group 2 · Consumer electronics · RAG chatbot</div>
-  <h1>GadgetGuide</h1>
-  <p>Answers about electronics from real Amazon listings, with the receipts. If the data can't answer, it says so.</p>
-  <div class="gg-stats"><span><b>{idx_stats['products']:,}</b> products</span><span><b>{len(data_stats['by_category'])}</b> categories</span>
-  <span><b>{idx_stats['chunks']:,}</b> chunks</span><span>every fact cited <b>[n]</b></span><span>declines below <b>{MIN_SCORE}</b> similarity</span></div>
+  <div class="gg-kick">Group 2 · Consumer electronics · a RAG chatbot</div>
+  <h1>GadgetGuide answers questions about electronics from real listings.</h1>
+  <p>Every fact is cited like [1]. If the catalogue can't support an answer, it says so instead of guessing.</p>
+  <svg class="gg-rib" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 C 330 16, 660 16, 1000 8" stroke="#7daba5" stroke-width="6" fill="none"/><path d="M0 16 C 330 24, 660 24, 1000 16" stroke="#b77e9b" stroke-width="6" fill="none"/><path d="M0 24 C 330 32, 660 32, 1000 24" stroke="#bd8063" stroke-width="6" fill="none"/><path d="M0 32 C 330 40, 660 40, 1000 32" stroke="#c5ad71" stroke-width="6" fill="none"/><path d="M0 40 C 330 48, 660 48, 1000 40" stroke="#7daba5" stroke-width="6" fill="none"/><path d="M0 48 C 330 56, 660 56, 1000 48" stroke="#b77e9b" stroke-width="6" fill="none"/><path d="M0 56 C 330 64, 660 64, 1000 56" stroke="#bd8063" stroke-width="6" fill="none"/><path d="M0 64 C 330 72, 660 72, 1000 64" stroke="#c5ad71" stroke-width="6" fill="none"/></svg>
+  <div class="gg-stats"><b>{idx_stats['products']:,}</b> products · <b>{len(data_stats['by_category'])}</b> categories · <b>{idx_stats['chunks']:,}</b> chunks · declines below <b>{MIN_SCORE}</b> similarity</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -145,7 +148,7 @@ def render_sources(res):
         return
     cited = set(res.get("debug", {}).get("cited") or [])
     answered = res["status"] == "answered"
-    label = "Sources: the listings this answer used" if answered else "Closest listings found (not used)"
+    label = "The listings this answer used" if answered else "The closest listings it found, and did not use"
     cards = []
     for n, h in enumerate(hits, 1):
         p = h["product"]
@@ -183,10 +186,10 @@ def render_result(res, seconds=None, cached=False):
     meta = f"<span class='gg-meta'>{esc(' · '.join(bits))}</span>"
     if status == "answered":
         n = len(dbg.get("cited") or [])
-        st.markdown(f"<span class='gg-stamp gg-ok'>Grounded · {n} cited</span>{meta}", unsafe_allow_html=True)
+        st.markdown(f"<span class='gg-stamp gg-ok'>Grounded in the catalogue · {n} cited</span>{meta}", unsafe_allow_html=True)
         st.markdown(f"<div class='gg-ans'>\n\n{format_answer(res['answer'])}\n\n</div>", unsafe_allow_html=True)
     elif status == "declined":
-        st.markdown(f"<span class='gg-stamp gg-no'>Not in our data</span>{meta}", unsafe_allow_html=True)
+        st.markdown(f"<span class='gg-stamp gg-no'>Not in our data, so it declines</span>{meta}", unsafe_allow_html=True)
         st.info(res["answer"])
         if dbg.get("decline_reason"):
             st.caption(f"Why: {dbg['decline_reason']}")
@@ -200,7 +203,7 @@ def render_result(res, seconds=None, cached=False):
 
 # ---------- empty state ----------
 if not st.session_state.history:
-    st.markdown("<div class='gg-src-h'>Try a question · the last two should be declined</div>",
+    st.markdown("<div class='gg-src-h'>Try a question. The last two should be declined.</div>",
                 unsafe_allow_html=True)
     cols = st.columns(3)
     for i, ex in enumerate(EXAMPLES):
