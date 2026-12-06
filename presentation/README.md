@@ -6,3 +6,5 @@ Static site: `index.html`, `deck.js`, `notes.js`; GSAP and fonts are vendored so
 Keys: → / space next · ← back · N speaker notes · F fullscreen · B backup screenshots · T thank-you slide.
 
 Chatbot: https://gadgetguide-group2.streamlit.app · Code: https://github.com/TheRealLaksh/gadget-guide-rag
+
+Live: https://gadgetguide-group2-deck.vercel.app
