@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GadgetGuide · Group 2</title>
+<meta name="description" content="GadgetGuide: a RAG chatbot that answers electronics questions from real Amazon listings and shows its receipts. Group 2, Origins of AI.">
+<link rel="preload" href="fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE: a confident product talk that shows its working, like a good lab report
+   IDEA: the receipt. A chatbot's price is a claim; GadgetGuide hands you the receipt with [n] proof
+   PICTURE: thermal-paper receipts printed on a dark counter, marked with highlighter, red pen and rubber stamps
+   COLOUR and TYPE: counter #131415, thermal paper #F1EFE9, highlighter #FFE14D, red pen #D63A2A, stamp blue #3346B8;
+                    IBM Plex Sans Condensed for headlines, IBM Plex Mono for every receipt and number, Caveat for the pen
+   LAYOUT: fixed 1600x900 stage scaled to the screen; arrows/clicks advance; N notes, B backup, F fullscreen */
+@font-face{font-family:Mono;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Mono;src:url(fonts/ibm-plex-mono-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Cond;src:url(fonts/ibm-plex-sans-condensed-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Cond;src:url(fonts/ibm-plex-sans-condensed-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Sans;src:url(fonts/ibm-plex-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Sans;src:url(fonts/ibm-plex-sans-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Hand;src:url(fonts/caveat-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--counter:#131415;--paper:#F1EFE9;--ink:#1d1d1b;--fade:#86837b;--hl:#FFE14D;--pen:#D63A2A;--stamp:#3346B8;--on:#ECEAE4;--mute:#8F8C85;--line:rgba(29,29,27,.28)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--counter);color:var(--on);font:400 20px/1.45 Sans,"Helvetica Neue",Arial,sans-serif;overflow:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 60% at 62% 38%,rgba(255,248,230,.07),transparent 70%)}
+#stage{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.s{position:absolute;inset:0;visibility:hidden}
+.s.on{visibility:visible}
+.k{font:600 15px Mono,monospace;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.k b{color:var(--hl);font-weight:600}
+h1,h2{font-family:Cond,"Arial Narrow",sans-serif;font-weight:700;margin:0;line-height:1;letter-spacing:-.01em;color:var(--on)}
+h2{font-size:60px;margin-top:12px;max-width:1080px;text-wrap:balance}
+.hd{position:absolute;left:96px;top:64px}
+.cashier{position:absolute;right:96px;top:66px;font:600 14px Mono,monospace;color:var(--ink);background:var(--paper);padding:7px 14px 6px;transform:rotate(1.5deg);box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.cashier::before{content:"PRESENTED BY ";color:var(--fade);font-weight:400}
+.foot{position:absolute;left:96px;bottom:36px;font:400 13px Mono,monospace;color:#5b5953}
+.body{font-size:22px;color:#c9c6bf;max-width:600px;margin:0}
+.lbl{font:600 15px Mono,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--hl);margin:0 0 8px}
+/* paper + receipt */
+.paper{position:absolute;background:var(--paper);color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 30px 50px -18px rgba(0,0,0,.75),0 4px 10px rgba(0,0,0,.35)}
+.paper::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.55;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .52  0 0 0 0 .46  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>")}
+.rc{font:400 17px/1.5 Mono,monospace;padding:30px 30px 34px}
+.rc.zz{--z:12px}
+.rc.zz::before{content:"";position:absolute;left:0;right:0;bottom:calc(-1*var(--z));height:var(--z);background:linear-gradient(135deg,var(--paper) 50%,transparent 50%) 0 0/var(--z) var(--z),linear-gradient(225deg,var(--paper) 50%,transparent 50%) 0 0/var(--z) var(--z);background-repeat:repeat-x}
+.rc .c{text-align:center}
+.rc .row{display:flex;justify-content:space-between;gap:16px;white-space:nowrap}
+.rc .row span:first-child{overflow:hidden;text-overflow:ellipsis}
+.rc .rule{border-top:2px dashed var(--line);margin:12px 0}
+.rc .f{color:var(--fade)}
+.rc .bold{font-weight:600}
+.hl{position:relative;z-index:0;white-space:nowrap}
+.hl::before{content:"";position:absolute;z-index:-1;left:-6px;right:-6px;top:12%;bottom:4%;background:var(--hl);border-radius:3px 6px 4px 7px;transform:scaleX(var(--h,1));transform-origin:left;opacity:.92;filter:url(#rough)}
+.cite{font:600 .78em Mono,monospace;color:var(--stamp);vertical-align:.12em}
+.src{font:400 12px Mono,monospace;color:var(--mute);letter-spacing:.02em}
+.src::before{content:"src  "}
+.ink .src{color:var(--fade)}
+.hand{font:600 34px/1.05 Hand,cursive;color:var(--pen);position:absolute;white-space:nowrap}
+.stamp{position:absolute;font:600 20px/1 Mono,monospace;letter-spacing:.08em;color:var(--pen);border:3px solid currentColor;border-radius:6px;padding:9px 14px 7px;text-transform:uppercase;transform:rotate(-8deg);mix-blend-mode:multiply;filter:url(#stampy);opacity:.9}
+.stamp.blue{color:var(--stamp)}
+.stamp.dk{mix-blend-mode:normal;opacity:1;color:#ff7a66;filter:none}.stamp.dk.blue{color:#8d9bff}
+svg.pen{position:absolute;overflow:visible;pointer-events:none}
+svg.pen path{fill:none;stroke:var(--pen);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.bar{display:block}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+  <filter id="stampy"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.55" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+</svg>
+
+<div id="stage">
+
+<!-- 1 TITLE -->
+<style>
+#printer{position:absolute;left:968px;top:58px;width:488px;height:34px;border-radius:8px;background:linear-gradient(#2a2b2d,#1b1c1e);box-shadow:0 10px 24px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+#printer::after{content:"";position:absolute;left:20px;right:20px;bottom:6px;height:4px;border-radius:2px;background:#050505}
+#slot{position:absolute;left:984px;top:86px;width:456px;height:800px;overflow:hidden;padding:0 0 30px}
+#r1{position:relative;width:456px}
+</style>
+<section class="s" id="s1" data-who="">
+  <div style="position:absolute;left:96px;top:170px;width:800px">
+    <div class="k">Group 2 · Section A · Consumer electronics</div>
+    <h1 style="font-size:156px;margin:18px 0 26px">GadgetGuide</h1>
+    <p class="body" style="font-size:30px;line-height:1.3;color:#d9d6cf;max-width:720px" data-a="rise">A chatbot for electronics shoppers that answers only from real listings, <span style="color:var(--ink)" class="hl">shows its receipts</span>, and says no when the data can't.</p>
+    <p style="margin:84px 0 6px;font:500 20px Sans" data-a="rise">Aryan Rao · Mark Patel · Saiansh Kathuria · Laksh Pradhwani · Sachit Chopra</p>
+    <p class="src" style="font-size:14px;margin:0" data-a="rise">Origins of AI and Chatbot Making · End-term · 7 Dec 2026</p>
+  </div>
+  <div id="printer"></div>
+  <div id="slot"><div id="r1" class="paper rc zz">
+    <div class="c bold" style="font-size:22px;letter-spacing:.12em">GADGETGUIDE</div>
+    <div class="c f">RAG ASSISTANT · ELECTRONICS</div>
+    <div class="c f">07/12/2026 10:00 · GROUP 2</div>
+    <div class="rule"></div>
+    <div class="row"><span>ANSWERS FROM REAL DATA</span><span>YES</span></div>
+    <div class="row"><span>CITES EVERY SOURCE</span><span class="cite">[n]</span></div>
+    <div class="row"><span>SAYS NO WHEN IT CAN'T</span><span>YES</span></div>
+    <div class="rule"></div>
+    <div class="row"><span>PRODUCTS IN CATALOGUE</span><span>1,882</span></div>
+    <div class="row"><span>CHUNKS INDEXED</span><span>5,619</span></div>
+    <div class="row"><span>PRICES RIGHT, GEMINI</span><span>1/10</span></div>
+    <div class="row bold"><span>PRICES RIGHT, OURS</span><span>10/10</span></div>
+    <div class="rule"></div>
+    <div class="f">SERVED BY</div>
+    <div>ARYAN · MARK · SAIANSH<br>LAKSH · SACHIT</div>
+    <div class="rule"></div>
+    <svg class="barcode" data-seed="1882" width="396" height="58"></svg>
+    <div class="c f" style="margin-top:8px">THANK YOU FOR ASKING</div>
+  </div></div>
+  <p class="foot" style="left:auto;right:96px">→ next · N notes · F fullscreen</p>
+</section>
+
+<!-- 2 PROBLEM -->
+<style>
+#chat{position:absolute;left:800px;top:250px;width:700px;height:420px;border-radius:26px;background:#1f2022;border:1px solid #2e2f32;box-shadow:0 30px 60px -20px rgba(0,0,0,.8);padding:30px 34px}
+#chat .q{background:#2d2e31;border-radius:18px 18px 4px 18px;padding:14px 18px;font-size:18px;color:#d8d5ce;margin-left:120px}
+#chat .who{font:600 13px Mono;color:var(--mute);margin:22px 0 8px;letter-spacing:.06em}
+#chat .a{font-size:22px;color:#d8d5ce}
+.bigp{position:absolute;left:834px;top:452px;font:600 92px/1 Mono,monospace;letter-spacing:-.03em}
+#listing{position:absolute;left:800px;top:250px;width:700px;height:420px;padding:30px 34px}
+#score{position:absolute;left:800px;top:700px;width:700px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#score div{border-top:2px solid #3a3b3e;padding-top:12px}
+</style>
+<section class="s" id="s2" data-who="ARYAN" data-steps="2">
+  <div class="hd"><div class="k">01 · The problem</div><h2 style="max-width:620px">Shoppers can't trust a chatbot's prices</h2></div>
+  <div style="position:absolute;left:96px;top:330px;width:600px">
+    <p class="lbl">Problem</p>
+    <p class="body">Hundreds of near-identical listings. Chatbots answer from memory, so prices and specs go stale or get invented, with no source to check.</p>
+    <p class="lbl" style="margin-top:34px">Who it's for</p>
+    <p class="body">Amazon's electronics store. Shoppers, mostly students and first-time buyers, who want answers they can verify.</p>
+  </div>
+  <div id="chat" data-a="rise">
+    <div class="q">What's the listed price and rating of the niizero Smart Watch for Men Fitness Tracker?</div>
+    <div class="who">PLAIN GEMINI · NO RETRIEVAL</div>
+    <div class="a" style="height:150px"></div>
+    <div class="a">… and 4.4 out of 5 stars.</div>
+  </div>
+  <div class="bigp" id="gprice" style="color:#ECEAE4">$29.99</div>
+  <svg class="pen" id="strike" style="left:820px;top:440px" width="380" height="120" viewBox="0 0 380 120"><path pathLength="1" d="M6 70 C 80 52, 170 76, 250 50 S 350 40, 372 58"/><path pathLength="1" d="M16 92 C 120 72, 230 92, 362 74"/></svg>
+  <div class="hand" id="guess" style="left:1236px;top:440px;transform:rotate(-6deg)">a guess</div>
+  <div id="listing" class="paper rc">
+    <div class="row f"><span>AMAZON REVIEWS 2023 · LISTING</span><span>SOURCE [1]</span></div>
+    <div style="margin-top:12px;font-size:18px">niizero Smart Watch for Men Fitness Tracker (Answer/Make Call) IP68 Waterproof</div>
+    <div class="f" style="margin-top:6px">ASIN B09J83WPPW · Wearable Technology</div>
+    <div class="f" style="position:absolute;left:34px;top:178px">LISTED AT</div>
+    <div class="f" style="position:absolute;left:34px;top:330px">4.0/5 from 3,231 ratings</div>
+    <div class="stamp blue" style="right:40px;top:318px">From the data</div>
+  </div>
+  <div class="bigp" id="rprice" style="color:var(--ink)"><span class="hl">$54.99</span><span class="cite" style="font-size:34px;margin-left:10px">[1]</span></div>
+  <div id="score">
+    <div><div style="font:600 64px/1 Mono;color:#e8826f">1/10</div><div style="font-size:17px;color:var(--mute);margin-top:8px">prices right, plain Gemini<br>6 refused, 3 guessed wrong</div></div>
+    <div><div style="font:600 64px/1 Mono;color:var(--hl)">10/10</div><div style="font-size:17px;color:#c9c6bf;margin-top:8px">prices right, GadgetGuide<br>each with the listing as proof</div></div>
+  </div>
+  <p class="src" style="position:absolute;left:96px;top:820px;margin:0">eval/baseline_no_rag.json · 10 random catalogue products</p>
+</section>
+
+<!-- 3 DATA -->
+<section class="s" id="s3" data-who="MARK">
+  <div class="hd"><div class="k">02 · The data</div><h2>A real catalogue of 1,882 products</h2></div>
+  <div class="paper rc zz" id="r3" style="left:96px;top:250px;width:760px;font-size:20px">
+    <div class="row f"><span>SOURCE: AMAZON REVIEWS 2023 · UC SAN DIEGO</span><span>USD</span></div>
+    <div class="rule"></div>
+    <div class="row ln"><span>LISTINGS STREAMED</span><span>264,097</span></div>
+    <div class="row ln f"><span>− no title / features / price, &lt;300 ratings</span><span></span></div>
+    <div class="row ln"><span>KEPT</span><span>21,174</span></div>
+    <div class="row ln f"><span>− keep the 130 most-rated in each of 16 categories</span><span></span></div>
+    <div class="rule ln"></div>
+    <div class="row ln bold" style="font-size:26px"><span>CATALOGUE</span><span class="hl">1,882</span></div>
+    <div class="row ln"><span>× ~3 chunks each = CHUNKS</span><span>5,619</span></div>
+    <div class="rule ln"></div>
+    <div class="f ln" style="font-size:15px">Junk out: trade-in promos and warranty plans dropped with a category whitelist.</div>
+  </div>
+  <div class="paper rc" id="cats" style="left:930px;top:250px;width:574px;font-size:14px;line-height:1.62;padding:24px 26px"></div>
+  <p class="src" style="position:absolute;left:96px;top:820px;margin:0">data/dataset_stats.json</p>
+</section>
+
+<!-- 4 PIPELINE -->
+<style>
+.tk{position:absolute;top:250px;width:216px;height:410px;padding:18px 18px 20px;font-size:16px}
+.tk .n{font:600 14px Mono;color:var(--fade)}
+.tk svg.ill{display:block;width:180px;height:150px;margin:6px 0 10px}
+.tk h3{font:700 30px/1 Cond;margin:0 0 10px}
+.tk p{margin:0;font:400 15.5px/1.38 Mono;color:#3b3a36}
+.ill *{vector-effect:non-scaling-stroke}
+#conv{position:absolute;left:96px;top:455px;width:1408px;border-top:2px dashed #4a4844}
+</style>
+<section class="s" id="s4" data-who="MARK">
+  <div class="hd"><div class="k">03 · How it works</div><h2>The RAG pipeline, end to end</h2></div>
+  <div id="conv"></div>
+  <div id="tks"></div>
+  <div style="position:absolute;left:96px;top:712px;width:1408px;display:flex;align-items:center;gap:26px" data-a="rise">
+    <div class="stamp dk" style="position:static;transform:rotate(-4deg)">Gate</div>
+    <div class="stamp dk blue" style="position:static;transform:rotate(3deg)">Prompt</div>
+    <p class="body" style="max-width:none;font-size:22px"><b style="color:var(--on)">Two layers stop hallucination.</b> The gate turns away off-topic questions before the LLM runs; the prompt forces a citation or NOT_IN_DATA.</p>
+  </div>
+  <p class="src" style="position:absolute;left:96px;top:820px;margin:0">rag/chunking.py · scripts/build_index.py · rag/pipeline.py</p>
+</section>
+
+<!-- 5 CHOICES -->
+<style>
+#ledger{left:96px;top:236px;width:1408px;padding:22px 34px 18px;font-size:17px}
+#ledger .h,#ledger .r{display:grid;grid-template-columns:92px 330px 290px minmax(0,1fr);gap:22px;align-items:center}
+#ledger .h{font:600 13px Mono;color:var(--fade);letter-spacing:.06em;padding-bottom:10px;border-bottom:2px dashed var(--line)}
+#ledger .r{padding:9px 0;border-bottom:1px dashed var(--line)}
+#ledger .r:last-child{border:0}
+#ledger svg{width:80px;height:68px}
+#ledger .ours{font:600 19px Mono}
+#ledger .alt{color:var(--fade);text-decoration:line-through;text-decoration-color:rgba(214,58,42,.55);text-decoration-thickness:2px}
+#ledger .why{font:400 17px/1.35 Sans}
+</style>
+<section class="s" id="s5" data-who="SAIANSH">
+  <div class="hd"><div class="k">04 · Design choices</div><h2>Why we chose each component</h2></div>
+  <div class="paper" id="ledger"><div class="h"><span></span><span>WE CHOSE</span><span>INSTEAD OF</span><span>BECAUSE</span></div><div id="rows"></div></div>
+</section>
+
+<!-- 6 PROMPTS -->
+<style>
+.sheet{position:absolute;top:250px;width:328px;height:520px;padding:26px 24px;font:400 14px/1.5 Mono}
+.sheet .v{font:700 40px/1 Cond}
+.sheet .t{font:600 12px Mono;color:var(--fade);letter-spacing:.06em;margin:4px 0 14px}
+.sheet q{display:block;quotes:none;color:#3b3a36;font-size:15.5px}
+.sheet .stat{margin-top:18px;padding-top:12px;border-top:2px dashed var(--line);font:600 14px/1.7 Mono;color:var(--ink)}
+.grade{font:600 64px/1 Hand;color:var(--pen);position:absolute;right:18px;top:12px}
+.grade::after{content:"";position:absolute;inset:-6px -14px -2px -14px;border:3px solid var(--pen);border-radius:50% 45% 52% 48%;transform:rotate(-6deg)}
+.cm{position:absolute;left:24px;right:20px;bottom:24px;font:600 27px/1.08 Hand;color:var(--pen)}
+</style>
+<section class="s" id="s6" data-who="SAIANSH" data-steps="3">
+  <div class="hd"><div class="k">05 · Prompt iteration</div><h2>Four prompts, graded on the same 26 questions</h2></div>
+  <div id="sheets"></div>
+  <p class="src" style="position:absolute;left:96px;top:820px;margin:0">docs/PROMPTS.md · eval/report_v1.md … report_final.md · grade = correct answer-or-decline decisions</p>
+</section>
+
+<!-- 7 DEMO -->
+<style>
+#printer7{position:absolute;left:96px;top:236px;width:700px;height:30px;border-radius:8px;background:linear-gradient(#2a2b2d,#1b1c1e);box-shadow:0 10px 24px rgba(0,0,0,.6)}
+#slot7{position:absolute;left:112px;top:260px;width:668px;height:600px;overflow:hidden}
+#r7{position:relative;width:668px;font-size:16.5px;padding:24px 26px 30px}
+#src3{position:absolute;left:520px;top:520px;width:440px;font-size:15px;padding:20px 22px;transform-origin:0 0}
+.tq{position:relative;padding:16px 20px 16px 60px;border:1.5px solid #3a3b3e;border-radius:14px;margin-bottom:14px;font-size:19px;color:#e2dfd8;background:rgba(255,255,255,.025)}
+.tq b{position:absolute;left:20px;top:14px;font:600 24px Mono;color:var(--hl)}
+.tq small{display:block;font:400 14px Mono;color:var(--mute);margin-top:4px}
+#live{display:inline-block;margin-top:14px;padding:14px 24px 13px;background:var(--hl);color:var(--ink);font:600 17px Mono;text-decoration:none;border-radius:6px}
+#live:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style>
+<section class="s" id="s7" data-who="LAKSH">
+  <div class="hd"><div class="k">06 · Live demo</div><h2>Ask it anything in the catalogue</h2></div>
+  <div id="printer7"></div>
+  <div id="slot7"><div id="r7" class="paper rc zz">
+    <div class="f" style="font-size:13px">YOU ASKED</div>
+    <div class="bold ln" style="font-size:19px">Which wireless earbuds under $50 have the best rating?</div>
+    <div class="row f ln" style="font-size:14px;margin-top:6px"><span>FILTER price &lt; $50 · TOP SCORE 0.732 ≥ 0.60</span><span>PASS</span></div>
+    <div class="rule"></div>
+    <div class="row ln"><span>ZIUTY Wireless Earbuds <span class="cite" id="c3">[3]</span></span><span>4.6★  $19.99</span></div>
+    <div class="row ln"><span>JBL Tune 510BT <span class="cite">[4]</span></span><span>4.6★  $49.95</span></div>
+    <div class="row ln"><span>iLuv myBuds <span class="cite">[1]</span></span><span>4.3★  $19.99</span></div>
+    <div class="row ln"><span>OYIB Wireless Earbuds <span class="cite">[5]</span></span><span>4.3★  $29.99</span></div>
+    <div class="rule"></div>
+    <div class="row f ln" style="font-size:14px"><span>5 SOURCES · EVERY LINE CITED · 4.6 s</span><span>GROUNDED</span></div>
+  </div></div>
+  <div id="src3" class="paper rc">
+    <div class="row f" style="font-size:12px"><span>SOURCE [3] · THE LISTING IT USED</span><span>B0BZ6XH3LC</span></div>
+    <div style="margin:8px 0 6px">ZIUTY Wireless Earbuds, Bluetooth 5.3, 50H Playtime, LED Digital Display Charging Case, IPX5</div>
+    <div class="row"><span>LISTED AT</span><span class="bold">$19.99</span></div>
+    <div class="row"><span>RATING</span><span>4.6/5 · 11,237</span></div>
+  </div>
+  <div style="position:absolute;left:1000px;top:236px;width:504px">
+    <p class="lbl">We'll ask, live</p>
+    <div class="tq" data-a="rise"><b>1</b>Which wireless earbuds under $50 have the best rating?<small>budget filter + cited answer</small></div>
+    <div class="tq" data-a="rise"><b>2</b>Compare Kindle e-readers in the catalogue<small>comparison, same citations</small></div>
+    <div class="tq" data-a="rise" style="border-color:rgba(214,58,42,.6)"><b style="color:var(--pen)">3</b>What is the price of the iPhone 17 Pro in India?<small style="color:#e8826f">not in our data, so it should decline</small></div>
+    <a id="live" href="https://gadgetguide-group2.streamlit.app" target="_blank" rel="noopener" data-a="rise">Open the live chatbot ↗</a>
+    <p class="src" style="margin:12px 0 0">Wi-Fi down? Press B for the screenshots.</p>
+  </div>
+</section>
+
+<!-- 8 TESTING -->
+<style>
+#card{left:96px;top:236px;width:640px;padding:28px 32px 24px;font-size:18px}
+#card .row{align-items:baseline;padding:10px 0;border-bottom:1px dashed var(--line)}
+#card .num{font:600 46px/1 Mono}
+#card .lab{white-space:normal;max-width:380px}
+#types{position:absolute;left:800px;top:250px;width:704px}
+.tr{display:grid;grid-template-columns:270px minmax(0,1fr) 62px;gap:14px;align-items:center;font:400 16px Mono;color:#c9c6bf;margin-bottom:13px}
+.tr .t{text-align:right}
+.tr .b{height:24px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 2px,transparent 2px 10px)}
+.tr .b i{display:block;height:100%;background:var(--hl);transform-origin:left}
+.tr.low .b i{background:#e8826f}
+</style>
+<section class="s" id="s8" data-who="LAKSH">
+  <div class="hd"><div class="k">07 · Testing</div><h2>Tested on 26 varied questions</h2></div>
+  <div class="paper rc" id="card">
+    <div class="row f" style="font-size:13px;border:0;padding-top:0"><span>REPORT CARD · GADGETGUIDE v4</span><span>26 QUESTIONS</span></div>
+    <div class="row"><span class="lab">Right product type in the top 5 (hit@5)</span><span class="num">94%</span></div>
+    <div class="row"><span class="lab">Right call: answer or decline<br><span class="hand" id="fix88" style="position:static;display:inline-block;font-size:25px;transform:rotate(-2deg)">label fix → 24/26 = 92%</span></span><span class="num" style="position:relative">88%</span></div>
+    <div class="row"><span class="lab">Off-topic and trick questions declined</span><span class="num"><span class="hl">100%</span></span></div>
+    <div class="row" style="border:0"><span class="lab">Answers with valid [n] citations</span><span class="num"><span class="hl">100%</span></span></div>
+  </div>
+  <div id="types"><p class="lbl" style="margin-left:284px">Correct calls by question type</p></div>
+  <p class="body" style="position:absolute;left:96px;top:690px;width:640px;font-size:17px">Faithfulness is checked by rules, not an LLM judge: every [n] must point to a shown source, and every $ in an answer must appear in its sources.</p>
+  <p class="src" style="position:absolute;left:96px;top:820px;margin:0">eval/results_final.json · eval/report_final.md</p>
+</section>
+
+<!-- 9 ERRORS -->
+<style>
+#ret{left:96px;top:236px;width:1000px;padding:26px 34px 30px;font-size:18px}
+.it{position:relative;padding:14px 0 14px;border-bottom:1px dashed var(--line)}
+.it:last-child{border:0}
+.it .w{font:600 19px Mono;position:relative;display:inline-block}
+.it .fx{font:600 28px/1.1 Hand;color:var(--pen);margin-top:4px}
+.it svg.pen{left:-4px;top:2px}
+</style>
+<section class="s" id="s9" data-who="SACHIT">
+  <div class="hd"><div class="k">08 · Error analysis</div><h2>What failed, and what we changed</h2></div>
+  <div class="paper rc zz" id="ret" data-share="receipt">
+    <div class="row f" style="font-size:13px"><span>RETURNS &amp; CORRECTIONS</span><span>FROM THE 26-QUESTION RUN</span></div>
+    <div id="items"></div>
+  </div>
+  <div class="stamp dk" id="retst" style="left:1150px;top:360px;font-size:26px;line-height:1.25;text-align:center;transform:rotate(7deg)">Both real failures<br>were retrieval,<br>not the LLM</div>
+  <p class="src" style="position:absolute;left:96px;top:830px;margin:0">eval/report_v3.md · eval/report_final.md</p>
+</section>
+
+<!-- 10 RECOMMENDATION -->
+<section class="s" id="s10" data-who="SACHIT">
+  <div style="position:absolute;left:96px;top:120px;width:700px">
+    <div class="k">09 · Recommendation</div>
+    <h2 style="font-size:84px;margin-top:18px">Ready for spec, price and rating questions</h2>
+    <p class="body" style="margin-top:28px;font-size:24px">It declined every off-topic or trick question, and every price it quoted matched the data.</p>
+    <p class="lbl" style="margin-top:40px">Next</p>
+    <p class="body" style="font-size:22px">Hybrid keyword + vector search · chat memory · customer reviews</p>
+  </div>
+  <div class="paper rc zz" id="r10" style="left:960px;top:96px;width:520px" data-share="receipt">
+    <div class="c bold" style="font-size:20px;letter-spacing:.12em">VERDICT</div>
+    <div class="rule"></div>
+    <div class="row"><span>SPEC QUESTIONS</span><span>READY</span></div>
+    <div class="row"><span>PRICE QUESTIONS</span><span>READY</span></div>
+    <div class="row"><span>RATING QUESTIONS</span><span>READY</span></div>
+    <div class="row"><span>OFF-TOPIC DECLINED</span><span>9/9</span></div>
+    <div class="row bold"><span>PRICES MATCHED DATA</span><span class="hl">14/14</span></div>
+    <div class="rule"></div>
+    <div class="f">AI MISTAKES WE CAUGHT</div>
+    <div style="white-space:normal;font-size:15px;margin:4px 0 8px">Gemini quietly switched versions and stopped mid-answer at temperature 0.1.</div>
+    <div style="white-space:normal;font-size:15px">Our grounding check flagged the user's own "$50" budget as a made-up price.</div>
+    <div class="rule"></div>
+    <svg class="barcode" data-seed="2026" width="460" height="52"></svg>
+    <div class="c f" style="margin-top:8px">THANK YOU · QUESTIONS?</div>
+  </div>
+</section>
+
+<!-- 11 THANK YOU -->
+<style>
+#ig{position:absolute;left:880px;top:70px;width:560px;height:760px;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,.9)}
+#ig iframe{width:100%;height:100%;border:0;background:#fff}
+</style>
+<section class="s" id="s11" data-who="">
+  <div style="position:absolute;left:96px;top:250px;width:700px">
+    <h1 style="font-size:150px">Thank you</h1>
+    <p class="body" style="font-size:30px;margin-top:24px">Questions? Ask us like you'd ask GadgetGuide. We'll cite our sources.</p>
+    <p class="src" style="margin-top:60px;font-size:14px">gadgetguide-group2.streamlit.app · github.com/TheRealLaksh/gadget-guide-rag</p>
+    <p class="src" style="font-size:13px">Thank-you clip by @teacher_anvarova on Instagram, shown with its original embed.</p>
+  </div>
+  <div id="ig" data-src="https://www.instagram.com/p/DgiQucNqmCi/embed/"></div>
+</section>
+
+<!-- 12-13 BACKUP -->
+<section class="s" id="s12" data-who="BACKUP">
+  <div class="hd"><div class="k" style="color:var(--pen)">Backup · if the Wi-Fi fails</div><h2>A cited answer</h2></div>
+  <img src="img/app_screenshot.webp" alt="GadgetGuide answering the earbuds-under-$50 question, every line citing a numbered source" style="position:absolute;left:300px;top:205px;width:1000px;border-radius:12px;box-shadow:0 30px 60px rgba(0,0,0,.7)">
+</section>
+<section class="s" id="s13" data-who="BACKUP">
+  <div class="hd"><div class="k" style="color:var(--pen)">Backup · if the Wi-Fi fails</div><h2>A clean decline</h2></div>
+  <img src="img/app_decline.webp" alt="GadgetGuide declining the iPhone 17 Pro India question and listing the closest unused matches" style="position:absolute;left:300px;top:205px;width:1000px;border-radius:12px;box-shadow:0 30px 60px rgba(0,0,0,.7)">
+  <p class="src" style="position:absolute;left:300px;top:862px;margin:0">Press ← twice and → to return, or 7 then Enter to jump to the demo slide.</p>
+</section>
+
+<div class="cashier" id="cash"></div>
+<div id="perf" style="position:absolute;left:96px;right:96px;bottom:22px;height:2px;background:repeating-linear-gradient(90deg,#3a3936 0 6px,transparent 6px 12px)"><i id="prog" style="display:block;height:100%;width:0;background:var(--hl);transition:width .6s"></i></div>
+<div id="pg" style="position:absolute;right:96px;bottom:36px;font:400 13px Mono;color:#5b5953"></div>
+</div>
+
+<style>
+#notes{position:fixed;left:16px;right:16px;bottom:16px;max-height:40vh;overflow:auto;z-index:9;padding:18px 22px;border-radius:12px;background:rgba(14,14,15,.96);border:1px solid #333;color:#e6e3dc;font:400 18px/1.45 Sans;white-space:pre-wrap;display:none}
+#notes.show{display:block}
+#hint{position:fixed;right:14px;top:12px;z-index:8;display:flex;gap:6px;opacity:0;transition:opacity .3s}
+body.mv #hint,#hint:focus-within{opacity:1}
+#hint button{font:600 13px Mono;color:#ddd;background:#222;border:1px solid #444;border-radius:8px;padding:10px 12px;min-width:44px;min-height:40px;cursor:pointer}
+</style>
+<div id="hint"><button id="bp" aria-label="Previous">←</button><button id="bn" aria-label="Next">→</button><button id="bnt">Notes</button><button id="bfs">Full screen</button></div>
+<div id="notes" role="region" aria-label="Speaker notes"></div>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="notes.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
