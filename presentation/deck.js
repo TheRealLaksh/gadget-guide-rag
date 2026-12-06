@@ -143,7 +143,8 @@ const STEP = {
   s2(st) {
     if (st === 1) { G.to("#price", { color: "#fe432a", duration: .2 }); G.fromTo("#guess", { scale: 2.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: .35, ease: "power4.in" }); G.fromTo("#pt", { x: -8 }, { x: 0, duration: .5, ease: "elastic.out(1,.25)", delay: .35 }); }
     if (st === 2) {
-      G.to("#guess", { autoAlpha: 0, scale: .8, duration: .25 });
+      G.killTweensOf(["#price", "#guess", "#pt"]); G.set("#pt", { x: 0 });
+      G.to("#guess", { autoAlpha: 0, scale: .8, duration: .25, overwrite: true });
       const pt = $("#pt"); pt.style.background = "var(--acid)"; pt.style.borderColor = "transparent";
       G.fromTo(pt, { clipPath: "circle(0% at 80% 50%)" }, { clipPath: "circle(150% at 80% 50%)", duration: .9, ease: "expo.inOut" });
       $("#ptlab").textContent = "GadgetGuide · from the listing"; G.set(["#ptq", "#rate", "#price"], { color: "#000" }); $("#rate").textContent = "4.0 out of 5 · 3,231 ratings";
@@ -200,6 +201,7 @@ function go(i, st = 0, opts = {}) {
   let hasShared = false;
   $$("[data-share]", next).forEach((el) => { const a = shared[el.dataset.share]; if (!a) return; hasShared = true; const b = el.getBoundingClientRect(); if (!b.width) return;
     G.fromTo(el, { x: (a.left - b.left) / k, y: (a.top - b.top) / k, scale: a.height / b.height, transformOrigin: "0 0" }, { x: 0, y: 0, scale: 1, duration: 1.1, ease: "expo.inOut" }); });
+  G.killTweensOf($$("*", next));
   (ENTER[next.id] || (() => {}))(next, st, hasShared);
   if (back || RM) G.globalTimeline.getChildren(true, true, false).forEach((t) => { const tg = t.targets ? t.targets() : []; if (tg.some((x) => x && x.nodeType === 1 && next.contains(x))) t.progress(1); });
   const who = next.dataset.who; $("#who").textContent = who ? "Presenting · " + who : "";
