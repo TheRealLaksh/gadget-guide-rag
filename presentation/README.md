@@ -1,10 +1,8 @@
 # GadgetGuide · presentation
 
 Web deck for Group 2's end-term presentation (Origins of AI and Chatbot Making, Masters' Union, 7 Dec 2026).
-Static site: `index.html`, `deck.js`, `notes.js`; GSAP and fonts are vendored so it works without third-party CDNs.
+Static site; GSAP 3.15 (+SplitText), Matter.js and fonts (Inter, JetBrains Mono; OFL) are vendored, so it needs no CDN.
 
-Keys: → / space next · ← back · N speaker notes · F fullscreen · B backup screenshots · T thank-you slide.
+Keys: → / space / click next (slides open from where you click) · ← back · N notes · F fullscreen · B backup screenshots · T thank-you · type a number + Enter to jump.
 
-Chatbot: https://gadgetguide-group2.streamlit.app · Code: https://github.com/TheRealLaksh/gadget-guide-rag
-
-Live: https://gadgetguide-group2-deck.vercel.app
+Live: https://gadgetguide-group2-deck.vercel.app · Chatbot: https://gadgetguide-group2.streamlit.app
