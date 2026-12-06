@@ -37,6 +37,12 @@ html,body{margin:0;height:100%;background:#000;color:var(--text);font:400 24px/1
 .horizon{background:linear-gradient(to bottom,#151615 0%,#202120 38%,#251a83 100%)}
 .obj{position:absolute;filter:drop-shadow(1.6px 0 0 rgba(255,40,30,.22)) drop-shadow(-1.6px 0 0 rgba(0,215,255,.2))}
 .obj img{display:block;width:100%}
+.obj.glow{filter:drop-shadow(1.6px 0 0 rgba(255,40,30,.22)) drop-shadow(-1.6px 0 0 rgba(0,215,255,.2)) drop-shadow(0 0 46px rgba(110,210,255,.13))}
+#boot{position:absolute;inset:0;z-index:30;background:#0c0c0c;display:grid;place-items:center;transition:opacity 1s}
+#boot p{font-style:italic;color:#a9a596;font-size:24px;margin:0 0 22px;text-align:center}
+#boot .bar{width:420px;height:5px;background:rgba(236,232,210,.12);overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7daba5,#b77e9b,#bd8063,#c5ad71);transition:width .3s}
+.prop{display:block;height:132px;margin:0 0 4px -10px;filter:drop-shadow(1px 0 0 rgba(255,40,30,.18)) drop-shadow(-1px 0 0 rgba(0,215,255,.16))}
 .pool{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(236,232,210,.2),rgba(236,232,210,.06) 60%,transparent);filter:blur(18px)}
 .copy{position:absolute;z-index:5}
 .kick{font-style:italic;font-size:22px;color:var(--dim);margin:0 0 14px}
@@ -49,6 +55,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--text);font:400 24px/1
 .who{position:absolute;right:72px;top:52px;z-index:6;font-style:italic;font-size:20px;color:var(--dim)}
 .who.ink{color:#6f6c5f;background:none}
 #who{padding:3px 10px;background:rgba(20,20,20,.55)}
+#who.ink{background:none}
 #vig.soft{opacity:.28}
 #vig{transition:opacity .8s}
 .num{font-size:72px;line-height:1;font-weight:400}
@@ -63,7 +70,7 @@ a.tl:hover,a.tl:focus-visible{color:var(--gold);outline:none}
 <section class="s" id="s1" data-who="">
   <div class="bg charcoal"></div>
   <div class="pool" style="left:690px;top:700px;width:860px;height:200px"></div>
-  <div class="obj" data-share="crt" style="left:560px;top:150px;width:1040px"><img src="a/crt_title.webp" alt="A beige desktop computer under a warm light; its green screen reads GADGETGUIDE"></div>
+  <div class="obj glow" data-share="crt" style="left:560px;top:150px;width:1040px"><img src="a/crt_title.webp" alt="A beige desktop computer under a warm light; its green screen reads GADGETGUIDE"></div>
   <div class="copy" style="left:96px;top:118px;width:560px">
     <p class="kick" data-a>Group 2 · Section A · Consumer electronics</p>
     <h1 class="lead" data-a style="font-size:56px">A chatbot that answers questions about electronics from real listings.</h1>
@@ -79,7 +86,7 @@ a.tl:hover,a.tl:focus-visible{color:var(--gold);outline:none}
 <section class="s" id="s2" data-who="Aryan" data-steps="2">
   <div class="bg charcoal"></div>
   <div class="pool" style="left:640px;top:740px;width:900px;height:200px"></div>
-  <div class="obj" data-share="crt" style="left:470px;top:60px;width:1250px">
+  <div class="obj glow" data-share="crt" style="left:470px;top:60px;width:1250px">
     <img id="scr-guess" src="a/crt_guess.webp" alt="The same computer, now a plain chatbot: it answers $29.99 and 4.4 stars">
     <img id="scr-struck" src="a/crt_struck.webp" alt="" style="position:absolute;inset:0;opacity:0">
     <img id="scr-proof" src="a/crt_proof.webp" alt="GadgetGuide on the same screen: listed at $54.99 [1], ASIN B09J83WPPW, 4.0/5 from 3,231 ratings" style="position:absolute;inset:0;opacity:0">
@@ -119,8 +126,8 @@ a.tl:hover,a.tl:focus-visible{color:var(--gold);outline:none}
     <p class="kick" data-a>Three · How it works</p>
     <h2 class="lead" data-a>The RAG pipeline, end to end.</h2>
   </div>
-  <svg class="ribbon" id="rib4" data-share="ribbon" style="left:0;top:396px" width="1600" height="80"></svg>
-  <div id="stations" style="position:absolute;left:96px;right:96px;top:300px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px;color:var(--ink)"></div>
+  <svg class="ribbon" id="rib4" data-share="ribbon" style="left:0;top:416px" width="1600" height="80"></svg>
+  <div id="stations" style="position:absolute;left:96px;right:96px;top:196px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:26px;color:var(--ink)"></div>
   <p class="copy" data-a style="left:96px;top:760px;width:1300px;margin:0;color:var(--ink);font-size:26px;font-style:italic">Two layers stop hallucination: the gate turns away off-topic questions before the LLM runs, and the prompt forces a citation or NOT_IN_DATA.</p>
 </section>
 
@@ -151,7 +158,7 @@ a.tl:hover,a.tl:focus-visible{color:var(--gold);outline:none}
 <section class="s" id="s7" data-who="Laksh">
   <div class="bg charcoal"></div>
   <div class="pool" style="left:720px;top:720px;width:840px;height:200px"></div>
-  <div class="obj" style="left:600px;top:110px;width:1060px"><img src="a/crt_demo.webp" alt="The computer's screen shows GadgetGuide's answer: ZIUTY earbuds [3] at $19.99, JBL [4], iLuv [1], OYIB [5], every line cited"></div>
+  <div class="obj glow" style="left:600px;top:110px;width:1060px"><img src="a/crt_demo.webp" alt="The computer's screen shows GadgetGuide's answer: ZIUTY earbuds [3] at $19.99, JBL [4], iLuv [1], OYIB [5], every line cited"></div>
   <div class="copy" style="left:96px;top:96px;width:560px">
     <p class="kick" data-a>Six · Live demo</p>
     <h2 class="lead" data-a>Ask it anything in the catalogue.</h2>
@@ -181,7 +188,8 @@ a.tl:hover,a.tl:focus-visible{color:var(--gold);outline:none}
     <p class="kick" data-a>Eight · Error analysis</p>
     <h2 class="lead" data-a>What failed, and what we changed.</h2>
   </div>
-  <div id="errs" style="position:absolute;left:96px;width:1100px;top:270px;color:var(--ink)"></div>
+  <div id="errs" style="position:absolute;left:96px;width:830px;top:270px;color:var(--ink)"></div>
+  <div class="obj" style="left:950px;top:200px;width:720px"><img src="a/crt_errors.webp" alt="The beige computer on the ivory page shows an error log: each failure crossed out in red, with its fix in green"></div>
   <svg class="ribbon" id="rib9" style="left:0;top:770px" width="1600" height="80"></svg>
 </section>
 
@@ -225,6 +233,7 @@ a.tl:hover,a.tl:focus-visible{color:var(--gold);outline:none}
   <img src="img/app_decline.webp" alt="GadgetGuide declining the iPhone 17 Pro India question and listing the closest matches it did not use" style="position:absolute;left:250px;top:120px;width:1100px">
 </section>
 
+<div id="boot"><div><p>Warming up the broadcast…</p><div class="bar"><i id="bootbar"></i></div></div></div>
 <div class="who" id="who"></div>
 <div id="pg" style="position:absolute;right:72px;bottom:30px;z-index:6;font-size:17px;font-style:italic;color:#8d897c"></div>
 <div id="prog" style="position:absolute;left:0;bottom:0;height:4px;width:0;z-index:7;background:linear-gradient(90deg,var(--teal),var(--mauve),var(--rust),var(--gold));transition:width .8s"></div>
