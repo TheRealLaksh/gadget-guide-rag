@@ -23,74 +23,85 @@ st.set_page_config(page_title="GadgetGuide", page_icon="🔎", layout="centered"
 
 st.markdown("""
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital@0;1&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#202120;--panel:#2a2b29;--line:rgba(252,249,243,.12);--text:#fcf9f3;--dim:#a9a596;--gold:#c5ad71;--ok:#8fb8a8;--no:#e3a08a}
-html, body, [class*="css"], [data-testid="stAppViewContainer"], [data-testid="stSidebar"], .stMarkdown, p, li, label, input, textarea, button {font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif !important}
-.stMarkdown p, .stMarkdown li {font-size:16px;line-height:1.6}
+:root{--paper:#ffffff;--panel:#f9f9f8;--warm:#f6f5f4;--rule:rgba(0,0,0,.1);--ink:#0d0d0d;--text:#1a1a1a;--muted:#757575;--blue:#0075de;--blue-d:#005bab;--blue-p:#e6f3fe;--lav:#eadbfa;--mint:#ddfcfa;--teal:#03c1ba;--peach:#ffe9d3;--orange:#ff6522;
+--shadow:0px 0.2px 1px 0px rgba(0,0,0,0.01),0px 0.8px 2.9px 0px rgba(0,0,0,0.02),0px 2px 7.8px 0px rgba(0,0,0,0.027),0px 4px 18px 0px rgba(0,0,0,0.04)}
+html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"], .stMarkdown, p, li, label, input, textarea, button {font-family:"Inter",-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif !important;font-feature-settings:"lnum"}
 .gg-top, .gg-ans, .gg-status, .gg-decline, .gg-why, .gg-src, .gg-src *, .gg-src-h, .gg-kv, .gg-kv *, .gg-side-h, .gg-brand, [data-testid="stChatMessage"] .stMarkdown *{font-family:"Inter",system-ui,sans-serif !important}
-[data-testid="stAppViewContainer"]{background:var(--bg)}
-.block-container{max-width:720px !important;padding-top:3rem;padding-bottom:6rem}
-h1,h2,h3{font-family:"Inter",sans-serif !important;letter-spacing:-.01em}
-/* opening screen */
-.gg-brand{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
-.gg-top h1.gg-h, h1.gg-h{font-size:32px !important;font-weight:600 !important;line-height:1.2 !important;color:var(--text);margin:0 0 8px !important;padding:0 !important}
-.gg-sub{font-size:16px;color:var(--dim);margin:0 0 20px}
-.gg-top{padding-top:12vh}
-/* keyboard focus + send button in the one accent */
-[data-testid="stChatInput"] > div{border:1px solid var(--line) !important;border-radius:12px !important;background:var(--panel) !important}
-[data-testid="stChatInput"] > div:focus-within{border-color:var(--gold) !important;box-shadow:0 0 0 1px var(--gold) !important}
-[data-testid="stChatInput"] textarea{font-size:16px !important}
-[data-testid="stChatInputSubmitButton"]{background:var(--gold) !important;color:#202120 !important;border-radius:8px !important}
-[data-testid="stChatInputSubmitButton"] svg{fill:#202120 !important;color:#202120 !important}
-*:focus-visible{outline:2px solid var(--gold) !important;outline-offset:2px}
+.stMarkdown p, .stMarkdown li {font-size:16px;line-height:1.5;color:var(--text)}
+[data-testid="stAppViewContainer"], [data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"]{background:var(--paper) !important}
+[data-testid="stHeader"]{background:rgba(255,255,255,.85);backdrop-filter:blur(6px)}
+.block-container{max-width:720px !important;padding-top:2.2rem;padding-bottom:6rem}
+/* opening */
+.gg-top{padding-top:5vh;text-align:center}
+.gg-buddy{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:22px}
+.gg-bot{width:92px;height:92px;animation:gg-float 3.4s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(234,219,250,.95)) drop-shadow(0 0 36px rgba(230,243,254,.9))}
+.gg-bot .eye{animation:gg-blink 4.6s infinite;transform-origin:center;transform-box:fill-box}
+.gg-bot .arm{animation:gg-wave 2.4s ease-in-out infinite;transform-origin:62px 50px}
+.gg-bubble{background:var(--paper);border:1px solid var(--rule);box-shadow:var(--shadow);color:var(--text);font-size:15px;font-weight:500;padding:8px 14px;border-radius:12px;position:relative;animation:gg-pop .5s cubic-bezier(.16,1,.3,1) both .25s}
+.gg-bubble:before{content:"";position:absolute;top:-6px;left:50%;width:10px;height:10px;background:var(--paper);border-left:1px solid var(--rule);border-top:1px solid var(--rule);transform:translateX(-50%) rotate(45deg)}
+.gg-brand{font-size:14px;font-weight:500;color:var(--muted);margin-bottom:10px}
+.gg-h{font-size:clamp(32px,5.4vw,46px) !important;font-weight:700 !important;line-height:1.08 !important;letter-spacing:-0.04em !important;color:var(--ink) !important;margin:0 0 12px !important;padding:0 !important;text-align:center}
+.gg-tok{display:inline-flex;align-items:center;gap:10px;background:var(--lav);border-radius:9999px;padding:0 20px 2px;font-weight:600}
+.gg-tok i{width:12px;height:12px;border-radius:50%;background:#a361ff;display:inline-block}
+.gg-sub{font-size:20px;line-height:1.4;letter-spacing:-0.006em;color:var(--muted);margin:0 0 24px}
+/* input */
+[data-testid="stChatInput"] > div{border:1px solid var(--rule) !important;border-radius:12px !important;background:var(--paper) !important;box-shadow:var(--shadow)}
+[data-testid="stChatInput"] > div:focus-within{border-color:var(--blue) !important;box-shadow:0 0 0 3px rgba(0,117,222,.15) !important}
+[data-testid="stChatInput"] textarea{font-size:16px !important;color:var(--text) !important}
+[data-testid="stChatInput"] textarea::placeholder{color:#9b9a97 !important}
+[data-testid="stChatInputSubmitButton"]{background:var(--blue) !important;border-radius:8px !important;transition:background-color .2s cubic-bezier(.42,0,1,1)}
+[data-testid="stChatInputSubmitButton"]:hover{background:var(--blue-d) !important}
+[data-testid="stChatInputSubmitButton"] svg{fill:#fff !important;color:#fff !important}
+*:focus-visible{outline:2px solid var(--blue) !important;outline-offset:2px}
 [data-testid="stChatInput"] textarea:focus-visible{outline:none !important}
-[data-testid="stChatMessageAvatarUser"],[data-testid="stChatMessageAvatarAssistant"],[data-testid="stChatMessage"] [data-testid*="Avatar"]{background:var(--panel) !important;color:var(--dim) !important;border:1px solid var(--line)}
-.gg-decline{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--no);border-radius:8px;padding:12px 14px;font-size:16px;line-height:1.6}
-.gg-why{font-size:13px;color:var(--dim);margin-top:6px}
-/* example chips */
-.st-key-examples div.stButton > button, .st-key-demos div.stButton > button{border:1px solid var(--line) !important;background:transparent !important;border-radius:999px !important;min-height:2.2rem;padding:4px 14px !important;box-shadow:none !important}
-.st-key-examples div.stButton > button p, .st-key-demos div.stButton > button p{font-size:14px;color:var(--text);white-space:nowrap}
-.st-key-examples div.stButton > button:hover, .st-key-demos div.stButton > button:hover{border-color:var(--gold) !important}
-.st-key-examples div.stButton > button:hover p{color:var(--gold)}
-.st-key-examples [data-testid="stHorizontalBlock"]{gap:8px;flex-wrap:wrap}
+/* example actions: compact rectangles */
+.st-key-examples{margin-top:4px}
+.st-key-examples [data-testid="stHorizontalBlock"]{gap:8px;flex-wrap:wrap;justify-content:center}
 .st-key-examples [data-testid="stColumn"]{width:auto !important;flex:0 0 auto !important;min-width:0 !important}
-/* answers */
-[data-testid="stChatMessage"]{background:transparent;padding:.4rem 0}
-.gg-status{font-size:13px;font-weight:500;margin-bottom:6px;color:var(--dim)}
-.gg-status b{font-weight:600}
-.gg-ok b{color:var(--ok)}.gg-no b{color:var(--no)}.gg-err b{color:var(--gold)}
-.gg-ans{font-size:16px;line-height:1.65}
-.gg-cite{display:inline-block;font-size:11.5px;font-weight:600;line-height:1;color:#202120;background:var(--gold);border-radius:4px;padding:3px 5px;margin:0 2px;vertical-align:2px;cursor:help;text-decoration:none}
-.gg-src-h{font-size:13px;font-weight:500;color:var(--dim);margin:1rem 0 .4rem}
-.gg-src{display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
-.gg-src.unused{opacity:.5}
-.gg-src .n{font-weight:600;color:var(--gold)}
-.gg-src .t{color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.gg-src .p{font-weight:600;text-align:right;white-space:nowrap}
-.gg-src .m{grid-column:2 / 4;color:var(--dim);font-size:13px}
-.gg-src a{color:var(--gold)}
+.st-key-examples div.stButton > button, .st-key-demos div.stButton > button{background:var(--blue-p) !important;border:1px solid transparent !important;border-radius:8px !important;min-height:36px;padding:6px 14px !important;box-shadow:none !important;transition:background-color .2s cubic-bezier(.42,0,1,1)}
+.st-key-examples div.stButton > button p, .st-key-demos div.stButton > button p{font-size:15px;font-weight:500;color:var(--blue-d);white-space:nowrap}
+.st-key-examples div.stButton > button:hover, .st-key-demos div.stButton > button:hover{background:#d3e9fd !important}
+.gg-hint{font-size:14px;color:var(--muted);text-align:center;margin-top:22px}
+.gg-hint b{font-weight:500;color:var(--text)}
+/* chat */
+[data-testid="stChatMessage"]{background:transparent;padding:.5rem 0;gap:12px}
+[data-testid="stChatMessage"] [data-testid*="Avatar"]{background:var(--warm) !important;color:var(--text) !important;border-radius:8px !important}
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) .stMarkdown p{font-weight:600;font-size:17px;color:var(--ink)}
+.gg-status{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:10px}
+.gg-tag{display:inline-flex;align-items:center;gap:6px;border-radius:9999px;padding:2px 10px;font-weight:600;font-size:13px}
+.gg-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.gg-ok .gg-tag{background:var(--mint);color:#028a85}.gg-no .gg-tag{background:var(--peach);color:#c2410c}.gg-err .gg-tag{background:#fde2e2;color:#b91c1c}
+.gg-ans{font-size:16px;line-height:1.6;color:var(--text)}
+.gg-ans li{margin-bottom:6px}
+.gg-cite{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;font-size:11.5px;font-weight:600;color:var(--blue-d);background:var(--blue-p);border-radius:9999px;padding:0 5px;margin:0 2px;vertical-align:2px;cursor:help}
+.gg-decline{background:var(--warm);border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.55;color:var(--text)}
+.gg-why{font-size:13px;color:var(--muted);margin-top:8px}
+.gg-src-h{font-size:14px;font-weight:600;color:var(--ink);margin:18px 0 8px}
+.gg-srcs{background:var(--panel);border-radius:12px;padding:6px}
+.gg-src{display:grid;grid-template-columns:26px 1fr auto;gap:2px 10px;padding:10px 12px;background:var(--paper);border-radius:8px;box-shadow:var(--shadow);margin:6px 0;font-size:14px;line-height:1.45}
+.gg-src.unused{opacity:.5;box-shadow:none;background:transparent}
+.gg-src .n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--blue-p);color:var(--blue-d);font-weight:600;font-size:12px}
+.gg-src .t{color:var(--text);font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gg-src .p{font-weight:700;color:var(--ink);text-align:right;white-space:nowrap}
+.gg-src .m{grid-column:2 / 4;color:var(--muted);font-size:13px}
+.gg-src a{color:var(--blue);text-decoration:none}.gg-src a:hover{text-decoration:underline}
+[data-testid="stExpander"] details{border:1px solid var(--rule) !important;border-radius:12px !important;background:var(--paper)}
+.gg-mini{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--ink);margin-bottom:8px}
+.gg-mini svg{width:28px;height:28px}
 /* sidebar */
-[data-testid="stSidebar"]{background:#1b1c1b;border-right:1px solid var(--line)}
+[data-testid="stSidebar"]{background:var(--warm);border-right:1px solid var(--rule)}
+[data-testid="stSidebar"] h2{font-size:22px !important;font-weight:700 !important;letter-spacing:-0.01em}
 [data-testid="stSidebar"] .stMarkdown p, [data-testid="stSidebar"] li{font-size:14px}
-.gg-side-h{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
-.gg-kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px;color:var(--dim)}
+.gg-side-h{font-size:12px;font-weight:500;color:var(--muted);margin:18px 0 6px}
+.gg-kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13.5px;color:var(--muted);background:var(--paper);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow)}
 .gg-kv b{color:var(--text);font-weight:500}
-
-/* mascot buddy */
-.gg-buddy{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px}
-.gg-bot{width:76px;height:76px;flex:0 0 76px;animation:gg-float 3.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(197,173,113,.55)) drop-shadow(0 0 32px rgba(197,173,113,.25))}
-.gg-bot .eye{animation:gg-blink 4.5s infinite;transform-origin:center;transform-box:fill-box}
-.gg-bot .ant{animation:gg-glow 1.8s ease-in-out infinite}
-.gg-bubble{position:relative;background:var(--panel);border:1px solid rgba(197,173,113,.45);color:var(--text);font-size:15px;font-weight:500;padding:9px 14px;border-radius:14px 14px 14px 4px;margin-bottom:34px;box-shadow:0 0 18px rgba(197,173,113,.15);animation:gg-pop .5s cubic-bezier(.2,1.4,.4,1) both .3s}
-.gg-mini{display:inline-flex;align-items:center;gap:8px}
-.gg-mini svg{width:26px;height:26px;filter:drop-shadow(0 0 6px rgba(197,173,113,.6))}
 @keyframes gg-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes gg-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-@keyframes gg-glow{0%,100%{opacity:.55}50%{opacity:1}}
-@keyframes gg-pop{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.gg-bot,.gg-bot .eye,.gg-bot .ant,.gg-bubble{animation:none}}
-.gg-top{padding-top:8vh !important}
+@keyframes gg-wave{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-18deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-12deg)}}
+@keyframes gg-pop{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gg-bot,.gg-bot .eye,.gg-bot .arm,.gg-bubble{animation:none}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -224,7 +235,7 @@ def render_sources(res):
             f"<span class='m'>{esc(p.get('brand') or 'Unknown brand')} · {esc(rating)}★ "
             f"({p.get('rating_count', 0):,} ratings) · similarity {h['score']:.2f} · "
             f"<a href='{esc(p.get('url'))}' target='_blank'>Amazon ↗</a></span></div>")
-    st.markdown(f"<div class='gg-src-h'>{label}</div>{''.join(rows)}", unsafe_allow_html=True)
+    st.markdown(f"<div class='gg-src-h'>{label}</div><div class='gg-srcs'>{''.join(rows)}</div>", unsafe_allow_html=True)
     with st.expander("Retrieved text the model read"):
         for n, h in enumerate(hits, 1):
             st.markdown(f"**[{n}]** {h['product']['title'][:120]}")
@@ -244,15 +255,15 @@ def render_result(res, seconds=None, cached=False):
     meta = esc(" · ".join(bits))
     if status == "answered":
         n = len(dbg.get("cited") or [])
-        st.markdown(f"<div class='gg-status gg-ok'><b>Grounded · {n} cited</b> · {meta}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='gg-status gg-ok'><span class='gg-tag'>Grounded · {n} cited</span>{meta}</div>", unsafe_allow_html=True)
         st.markdown(f"<div class='gg-ans'>\n\n{format_answer(res['answer'], res['sources'])}\n\n</div>",
                     unsafe_allow_html=True)
     elif status == "declined":
-        st.markdown(f"<div class='gg-status gg-no'><b>Declined: not in our data</b> · {meta}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='gg-status gg-no'><span class='gg-tag'>Not in our data, so it declined</span>{meta}</div>", unsafe_allow_html=True)
         why = f"<div class='gg-why'>Why: {esc(dbg['decline_reason'])}</div>" if dbg.get("decline_reason") else ""
         st.markdown(f"<div class='gg-decline'>{esc(res['answer']).replace('$', '&#36;')}</div>{why}", unsafe_allow_html=True)
     else:
-        st.markdown(f"<div class='gg-status gg-err'><b>Error</b> · {meta}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='gg-status gg-err'><span class='gg-tag'>Something went wrong</span>{meta}</div>", unsafe_allow_html=True)
         st.error(res["answer"])
     render_sources(res)
     if show_debug and dbg:
@@ -283,7 +294,7 @@ def run(question):
     st.session_state.history.append({"q": question, "res": res, "s": secs, "cached": cached})
 
 
-BOT_SVG = """<svg class='gg-bot' viewBox='0 0 80 80' aria-hidden='true'><defs><radialGradient id='gb' cx='40%' cy='35%' r='70%'><stop offset='0' stop-color='#f3e4b8'/><stop offset='1' stop-color='#c5ad71'/></radialGradient></defs><line x1='40' y1='14' x2='40' y2='6' stroke='#c5ad71' stroke-width='3' stroke-linecap='round'/><circle class='ant' cx='40' cy='5' r='4' fill='#fff3cf'/><rect x='12' y='14' width='56' height='48' rx='20' fill='url(#gb)'/><rect x='19' y='23' width='42' height='28' rx='12' fill='#202120'/><ellipse class='eye' cx='31' cy='36' rx='4' ry='5' fill='#fff3cf'/><ellipse class='eye' cx='49' cy='36' rx='4' ry='5' fill='#fff3cf'/><path d='M34 44 Q40 48 46 44' stroke='#fff3cf' stroke-width='2.4' fill='none' stroke-linecap='round'/><circle cx='24' cy='44' r='2.6' fill='#e3a08a' opacity='.7'/><circle cx='56' cy='44' r='2.6' fill='#e3a08a' opacity='.7'/><rect x='26' y='62' width='28' height='8' rx='4' fill='#c5ad71' opacity='.8'/></svg>"""
+BOT_SVG = """<svg class='gg-bot' viewBox='0 0 80 80' aria-hidden='true' fill='none' stroke='#000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><line x1='40' y1='16' x2='40' y2='9'/><circle cx='40' cy='7' r='3' fill='#000'/><rect x='18' y='16' width='44' height='36' rx='14' fill='#fff'/><rect x='24' y='23' width='32' height='20' rx='9' fill='#000'/><ellipse class='eye' cx='33' cy='33' rx='2.6' ry='3.4' fill='#fff' stroke='none'/><ellipse class='eye' cx='47' cy='33' rx='2.6' ry='3.4' fill='#fff' stroke='none'/><path d='M36 38.5 Q40 41 44 38.5' stroke='#fff' stroke-width='1.8'/><circle cx='22' cy='38' r='2.4' fill='#ffb3c1' stroke='none'/><circle cx='58' cy='38' r='2.4' fill='#ffb3c1' stroke='none'/><path d='M30 52 L30 64 Q30 68 34 68 L46 68 Q50 68 50 64 L50 52' fill='#fff'/><path d='M18 44 Q11 50 14 58'/><g class='arm'><path d='M62 50 Q70 42 68 32'/><circle cx='68' cy='30' r='2.4' fill='#fff'/></g><line x1='35' y1='68' x2='35' y2='74'/><line x1='45' y1='68' x2='45' y2='74'/><line x1='31' y1='74' x2='37' y2='74'/><line x1='43' y1='74' x2='49' y2='74'/></svg>"""
 
 PLACEHOLDER = "Ask about earbuds, cameras, chargers, TVs, e-readers..."
 pending = st.session_state.pop("pending", None)
@@ -291,9 +302,8 @@ pending = st.session_state.pop("pending", None)
 if not st.session_state.history and pending is None:
     # ---------- opening screen: heading, one line, the input, three examples ----------
     st.markdown(
-        f"<div class='gg-top'><div class='gg-buddy'>{BOT_SVG}<div class='gg-bubble'>Hi! Ask me anything about gadgets 👋</div></div>"
-        "<div class='gg-brand'>GadgetGuide</div>"
-        "<h1 class='gg-h'>What gadget are you looking for?</h1>"
+        f"<div class='gg-top'><div class='gg-buddy'>{BOT_SVG}<div class='gg-bubble'>Hi, I'm your GadgetGuide! Ask me a question 👋</div></div>"
+        "<h1 class='gg-h'>What <span class='gg-tok'><i></i>gadget</span> are you looking for?</h1>"
         f"<p class='gg-sub'>Compare prices, specs, and ratings from {idx_stats['products']:,} catalogued products.</p></div>",
         unsafe_allow_html=True)
     with st.container():  # inside a container the input renders inline, under the heading
@@ -304,6 +314,8 @@ if not st.session_state.history and pending is None:
             if col.button(label, key=f"ex_{label}"):
                 st.session_state.pending = full
                 st.rerun()
+    st.markdown("<div class='gg-hint'>Every answer cites the listing it came from, like <span class='gg-cite'>1</span>. "
+                "If our catalogue can't answer, <b>it says so instead of guessing.</b></div>", unsafe_allow_html=True)
     if q is not None:
         if q.strip():
             st.session_state.pending = q
@@ -313,7 +325,7 @@ if not st.session_state.history and pending is None:
 else:
     # ---------- conversation: history, then the input pinned to the bottom ----------
     mini = BOT_SVG.replace("class='gg-bot'", "")
-    st.markdown(f"<div class='gg-brand gg-mini'>{mini}GadgetGuide</div>", unsafe_allow_html=True)
+    st.markdown(f"<div class='gg-mini'>{mini}GadgetGuide</div>", unsafe_allow_html=True)
     for turn in st.session_state.history:
         with st.chat_message("user", avatar=":material/person:"):
             st.markdown(turn["q"])
