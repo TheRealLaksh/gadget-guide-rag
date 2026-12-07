@@ -75,3 +75,10 @@ Target users: online shoppers comparing electronics who want spec/price/rating a
 - 2026-12-05 15:30: prompt v4, eval v1-v4 + no-RAG baseline, screenshots, deck built and QA'd, README/PROMPTS updated.
 - 2026-12-05 15:00: index built (5,619 chunks), gate calibrated, deployed on Streamlit Cloud.
 - 2026-12-05 14:10: project created; dataset fetched (whitelisted categories), pipeline, UI and eval written.
+
+### 2026-12-07 07:55 IST: opening-screen redesign (Claude, for Aryan)
+- app.py: one centred 720 px column. The opening screen is the brand label "GadgetGuide", the heading "What gadget are you looking for?", one line ("Compare prices, specs, and ratings from 1,882 catalogued products."), the chat input directly under it, then 3 compact example buttons (Earbuds under $50 / Compare Kindles / Night-vision dash cams). After the first question the input moves to the bottom.
+- Inter throughout, 32 px semibold heading, 16 px body. Charcoal #202120 with warm white #fcf9f3. The rainbow divider and purple gradient are gone. One muted gold accent (#c5ad71) for the send button, keyboard focus and citation chips.
+- Citations: each [n] is a gold chip beside the claim it supports, and hovering shows the listing title and price. Sources are a compact numbered list; uncited ones are dimmed.
+- Sidebar collapsed into "How it works": dataset, pipeline, test results, the top-k slider, the retrieval-details toggle, refusal demos (iPhone 17 Pro India price, Delhi weather) and Clear chat.
+- rag/pipeline.py is unchanged. .streamlit/config.toml font is now sans-serif.

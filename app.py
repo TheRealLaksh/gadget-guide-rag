@@ -1,8 +1,11 @@
 """GadgetGuide: a RAG shopping assistant for consumer electronics (Streamlit UI).
 
-The UI shows every answer with its receipts: numbered source listings, a status stamp
-(grounded / declined / error), timing, and optional retrieval details. Retrieval and
-generation live in rag/pipeline.py and are unchanged by the UI.
+The opening screen is one question: a heading, one line, the input and three example
+prompts, all in a single centred column. Once a conversation starts the input moves to
+the bottom. Every answer carries inline citations [n] next to the claims they support,
+a status (grounded / declined / error) and the source listings. Technical details for
+evaluators (dataset, retrieval settings, refusal demos) live in the "How it works"
+sidebar. Retrieval and generation live in rag/pipeline.py and are unchanged by the UI.
 """
 import html
 import json
@@ -15,57 +18,78 @@ import streamlit as st
 from rag.pipeline import MIN_SCORE, TOP_K, answer, get_api_key, load_embedder, load_store
 
 ROOT = Path(__file__).parent
-st.set_page_config(page_title="GadgetGuide · answers with receipts", page_icon="📺", layout="wide")
+st.set_page_config(page_title="GadgetGuide", page_icon="🔎", layout="centered",
+                   initial_sidebar_state="collapsed")
 
 st.markdown("""
-<link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--stage:#202120;--ivory:#ece8d2;--ink:#34362f;--blue:#251a83;--teal:#7daba5;--mauve:#b77e9b;--rust:#bd8063;--gold:#c5ad71;--text:#fcf9f3;--dim:#a9a596}
-html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"], .stMarkdown, p, li, label, input, textarea, button {font-family:"STIX Two Text",Georgia,serif !important}
-[data-testid="stAppViewContainer"]{background:linear-gradient(to bottom,#202120 0%,#202120 62%,#251a83 140%) fixed}
-[data-testid="stAppViewContainer"]::after{content:"";position:fixed;inset:0;pointer-events:none;opacity:.12;mix-blend-mode:overlay;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-.block-container{max-width:1080px;padding-top:2.4rem}
-h1,h2,h3{font-family:"STIX Two Text",Georgia,serif !important;font-weight:400 !important;letter-spacing:0}
-.gg-kick{font-style:italic;color:var(--dim);font-size:16px}
-.gg-hero h1{font-size:46px;line-height:1.12;margin:.2rem 0 .4rem;font-weight:400}
-.gg-hero p{color:#d9d5c8;font-size:19px;margin:0}
-.gg-rib{display:block;width:100%;height:64px;margin:18px 0 6px}
-.gg-stats{font-size:15.5px;color:var(--dim);font-style:italic}
-.gg-stats b{color:var(--gold);font-style:normal;font-weight:400}
-.gg-stamp{font-style:italic;font-size:16px;margin-right:12px}
-.gg-stamp:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:1px;background:currentColor}
-.gg-ok{color:var(--teal)}.gg-no{color:#e09a86}.gg-err{color:var(--gold)}
-.gg-meta{font-size:14.5px;color:var(--dim);font-style:italic}
-.gg-ans{font-size:18px;line-height:1.6}
-.gg-cite{color:var(--gold);font-size:.9em}
-.gg-src-h{font-style:italic;color:var(--dim);font-size:16px;margin:1.2rem 0 .55rem}
-.gg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:0;border-top:1px solid rgba(236,232,210,.25)}
-.gg-card{background:var(--ivory);color:var(--ink);padding:14px 16px 15px;font-size:15px;line-height:1.42;border-right:1px solid rgba(52,54,47,.2);border-bottom:1px solid rgba(52,54,47,.2)}
-.gg-card.unused{background:#bdb9a4;opacity:.75}
-.gg-card .n{color:var(--blue)}
-.gg-card .t{font-size:16px;margin:4px 0 8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.gg-card .r{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(52,54,47,.2);padding-top:5px;margin-top:5px}
-.gg-card .f{color:#6f6c5f;font-style:italic}
-.gg-card a{color:var(--blue)}
-.gg-sim{height:3px;background:rgba(52,54,47,.12);margin-top:8px}.gg-sim i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--mauve),var(--rust),var(--gold))}
-div.stButton > button{height:auto;min-height:2.8rem;border:0 !important;background:transparent !important;padding:4px 0 !important;justify-content:flex-start;box-shadow:none !important}
-div.stButton > button p{white-space:normal !important;text-align:left;font-size:17px;color:var(--text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
-div.stButton > button:hover p{color:var(--gold)}
-div.stButton > button > div{justify-content:flex-start !important}
-[data-testid="stSidebar"] div.stButton > button{border:1px solid rgba(236,232,210,.3) !important;padding:6px 12px !important;justify-content:center}
-[data-testid="stSidebar"] div.stButton > button p{text-decoration:none}
-[data-testid="stChatMessage"]{background:transparent}
+:root{--bg:#202120;--panel:#2a2b29;--line:rgba(252,249,243,.12);--text:#fcf9f3;--dim:#a9a596;--gold:#c5ad71;--ok:#8fb8a8;--no:#e3a08a}
+html, body, [class*="css"], [data-testid="stAppViewContainer"], [data-testid="stSidebar"], .stMarkdown, p, li, label, input, textarea, button {font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif !important}
+.stMarkdown p, .stMarkdown li {font-size:16px;line-height:1.6}
+.gg-top, .gg-ans, .gg-status, .gg-decline, .gg-why, .gg-src, .gg-src *, .gg-src-h, .gg-kv, .gg-kv *, .gg-side-h, .gg-brand, [data-testid="stChatMessage"] .stMarkdown *{font-family:"Inter",system-ui,sans-serif !important}
+[data-testid="stAppViewContainer"]{background:var(--bg)}
+.block-container{max-width:720px !important;padding-top:3rem;padding-bottom:6rem}
+h1,h2,h3{font-family:"Inter",sans-serif !important;letter-spacing:-.01em}
+/* opening screen */
+.gg-brand{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.gg-top h1.gg-h, h1.gg-h{font-size:32px !important;font-weight:600 !important;line-height:1.2 !important;color:var(--text);margin:0 0 8px !important;padding:0 !important}
+.gg-sub{font-size:16px;color:var(--dim);margin:0 0 20px}
+.gg-top{padding-top:12vh}
+/* keyboard focus + send button in the one accent */
+[data-testid="stChatInput"] > div{border:1px solid var(--line) !important;border-radius:12px !important;background:var(--panel) !important}
+[data-testid="stChatInput"] > div:focus-within{border-color:var(--gold) !important;box-shadow:0 0 0 1px var(--gold) !important}
+[data-testid="stChatInput"] textarea{font-size:16px !important}
+[data-testid="stChatInputSubmitButton"]{background:var(--gold) !important;color:#202120 !important;border-radius:8px !important}
+[data-testid="stChatInputSubmitButton"] svg{fill:#202120 !important;color:#202120 !important}
+*:focus-visible{outline:2px solid var(--gold) !important;outline-offset:2px}
+[data-testid="stChatInput"] textarea:focus-visible{outline:none !important}
+[data-testid="stChatMessageAvatarUser"],[data-testid="stChatMessageAvatarAssistant"],[data-testid="stChatMessage"] [data-testid*="Avatar"]{background:var(--panel) !important;color:var(--dim) !important;border:1px solid var(--line)}
+.gg-decline{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--no);border-radius:8px;padding:12px 14px;font-size:16px;line-height:1.6}
+.gg-why{font-size:13px;color:var(--dim);margin-top:6px}
+/* example chips */
+.st-key-examples div.stButton > button, .st-key-demos div.stButton > button{border:1px solid var(--line) !important;background:transparent !important;border-radius:999px !important;min-height:2.2rem;padding:4px 14px !important;box-shadow:none !important}
+.st-key-examples div.stButton > button p, .st-key-demos div.stButton > button p{font-size:14px;color:var(--text);white-space:nowrap}
+.st-key-examples div.stButton > button:hover, .st-key-demos div.stButton > button:hover{border-color:var(--gold) !important}
+.st-key-examples div.stButton > button:hover p{color:var(--gold)}
+.st-key-examples [data-testid="stHorizontalBlock"]{gap:8px;flex-wrap:wrap}
+.st-key-examples [data-testid="stColumn"]{width:auto !important;flex:0 0 auto !important;min-width:0 !important}
+/* answers */
+[data-testid="stChatMessage"]{background:transparent;padding:.4rem 0}
+.gg-status{font-size:13px;font-weight:500;margin-bottom:6px;color:var(--dim)}
+.gg-status b{font-weight:600}
+.gg-ok b{color:var(--ok)}.gg-no b{color:var(--no)}.gg-err b{color:var(--gold)}
+.gg-ans{font-size:16px;line-height:1.65}
+.gg-cite{display:inline-block;font-size:11.5px;font-weight:600;line-height:1;color:#202120;background:var(--gold);border-radius:4px;padding:3px 5px;margin:0 2px;vertical-align:2px;cursor:help;text-decoration:none}
+.gg-src-h{font-size:13px;font-weight:500;color:var(--dim);margin:1rem 0 .4rem}
+.gg-src{display:grid;grid-template-columns:28px 1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.45}
+.gg-src.unused{opacity:.5}
+.gg-src .n{font-weight:600;color:var(--gold)}
+.gg-src .t{color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gg-src .p{font-weight:600;text-align:right;white-space:nowrap}
+.gg-src .m{grid-column:2 / 4;color:var(--dim);font-size:13px}
+.gg-src a{color:var(--gold)}
+/* sidebar */
+[data-testid="stSidebar"]{background:#1b1c1b;border-right:1px solid var(--line)}
+[data-testid="stSidebar"] .stMarkdown p, [data-testid="stSidebar"] li{font-size:14px}
+.gg-side-h{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
+.gg-kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px;color:var(--dim)}
+.gg-kv b{color:var(--text);font-weight:500}
 </style>
 """, unsafe_allow_html=True)
 
-EXAMPLES = [
-    "Which wireless earbuds under $50 have the best rating?",
-    "Compare Kindle e-readers in the catalogue",
-    "I need a dash cam with night vision. What are my options?",
-    "Suggest a Bluetooth speaker under $40 for outdoor use",
-    "What is the price of the iPhone 17 Pro in India?",
-    "What's the weather in Delhi today?",
-]
+# Short chip label -> the full question that gets asked
+EXAMPLES = {
+    "Earbuds under $50": "Which wireless earbuds under $50 have the best rating?",
+    "Compare Kindles": "Compare Kindle e-readers in the catalogue",
+    "Night-vision dash cams": "I need a dash cam with night vision. What are my options?",
+}
+# Questions the catalogue cannot support: the bot should decline them
+REFUSAL_DEMOS = {
+    "iPhone 17 Pro price in India": "What is the price of the iPhone 17 Pro in India?",
+    "Weather in Delhi today": "What's the weather in Delhi today?",
+}
 
 
 @st.cache_resource(show_spinner="Loading the vector index and embedding model...")
@@ -90,84 +114,103 @@ except Exception as e:  # missing index files etc.
     st.error(f"The vector index could not be loaded: {e}. Run `python scripts/build_index.py`.")
     st.stop()
 
-# ---------- sidebar ----------
+if "history" not in st.session_state:
+    st.session_state.history = []
+
+# ---------- sidebar: How it works (for evaluators) ----------
 with st.sidebar:
-    st.markdown("### About GadgetGuide")
-    st.write("Ask about consumer electronics: product types, features, specs, prices and ratings. "
-             "Every answer comes only from retrieved catalogue listings and cites them like [1]. "
-             "If the catalogue can't support an answer, it declines instead of guessing.")
-    st.markdown("<div class='gg-kick'>Dataset</div>", unsafe_allow_html=True)
-    st.caption(f"{idx_stats['products']:,} popular products across "
-               f"{len(data_stats['by_category'])} categories, from the public "
-               "Amazon Reviews 2023 'Electronics' metadata (McAuley Lab, UC San Diego). "
-               "Prices are USD as listed in the dataset.")
-    st.markdown("<div class='gg-kick'>Pipeline</div>", unsafe_allow_html=True)
-    st.caption(f"Chunk: {idx_stats['chunk_chars']} chars, {idx_stats['chunk_overlap']} overlap, "
-               f"product header on each chunk ({idx_stats['chunks']:,} chunks)  \n"
-               f"Embed: {idx_stats['embedding_model']} ({idx_stats['dimensions']}-d)  \n"
-               f"Store: FAISS, exact cosine  \n"
-               f"Gate: decline below similarity {MIN_SCORE}  \n"
-               "Generate: Google Gemini, cites [n] or declines")
-    top_k = st.slider("Sources per answer (top-k)", 3, 8, TOP_K)
+    st.markdown("## How it works")
+    st.write("GadgetGuide answers only from retrieved catalogue listings and cites each claim "
+             "like [1]. If the listings can't support an answer, it declines instead of guessing.")
+    st.markdown("<div class='gg-side-h'>Dataset</div>", unsafe_allow_html=True)
+    st.markdown(
+        f"<div class='gg-kv'><span>Products</span><b>{idx_stats['products']:,}</b>"
+        f"<span>Categories</span><b>{len(data_stats['by_category'])}</b>"
+        f"<span>Source</span><b>Amazon Reviews 2023, Electronics metadata (McAuley Lab, UCSD)</b>"
+        f"<span>Filter</span><b>≥300 ratings, has title, features and price</b>"
+        f"<span>Prices</span><b>USD, as listed in the dataset</b></div>",
+        unsafe_allow_html=True)
+    st.markdown("<div class='gg-side-h'>Pipeline</div>", unsafe_allow_html=True)
+    st.markdown(
+        f"<div class='gg-kv'><span>Chunking</span><b>{idx_stats['chunk_chars']} chars, {idx_stats['chunk_overlap']} overlap, product header on each</b>"
+        f"<span>Chunks</span><b>{idx_stats['chunks']:,}</b>"
+        f"<span>Embedding</span><b>{idx_stats['embedding_model']} ({idx_stats['dimensions']}-d)</b>"
+        f"<span>Vector store</span><b>FAISS, exact cosine</b>"
+        f"<span>Decline gate</span><b>top similarity &lt; {MIN_SCORE}</b>"
+        f"<span>Generation</span><b>Google Gemini, cites [n] or declines</b></div>",
+        unsafe_allow_html=True)
+    st.markdown("<div class='gg-side-h'>Test results (26 queries)</div>", unsafe_allow_html=True)
+    st.markdown(
+        "<div class='gg-kv'><span>Retrieval hit@5</span><b>94% (16/17)</b>"
+        "<span>Declined when it should</span><b>100% (9/9)</b>"
+        "<span>Answered when it should</span><b>82% (14/17)</b>"
+        "<span>Citations valid</span><b>100% (14/14)</b>"
+        "<span>Prices grounded</span><b>100% (14/14)</b>"
+        "<span>Decision accuracy</span><b>88% (23/26)</b></div>",
+        unsafe_allow_html=True)
+    st.caption("Full test set and failure analysis: eval/report_final.md")
+    st.markdown("<div class='gg-side-h'>Retrieval settings</div>", unsafe_allow_html=True)
+    top_k = st.slider("Products per answer (top-k)", 3, 8, TOP_K)
     show_debug = st.toggle("Show retrieval details", value=False)
+    st.markdown("<div class='gg-side-h'>Refusal demos</div>", unsafe_allow_html=True)
+    st.caption("Questions the catalogue can't answer. GadgetGuide should decline both.")
+    with st.container(key="demos"):
+        for label, q in REFUSAL_DEMOS.items():
+            if st.button(label, key=f"demo_{label}", use_container_width=True):
+                st.session_state.pending = q
+    st.markdown("<div class='gg-side-h'>Session</div>", unsafe_allow_html=True)
     if st.button("Clear chat", use_container_width=True):
         st.session_state.history = []
+        st.session_state.pop("pending", None)
         st.rerun()
     if not get_api_key():
         st.warning("GEMINI_API_KEY is not set: answers will fail, retrieval still works.")
-
-# ---------- header ----------
-st.markdown(f"""
-<div class="gg-hero">
-  <div class="gg-kick">Group 2 · Consumer electronics · a RAG chatbot</div>
-  <h1>GadgetGuide answers questions about electronics from real listings.</h1>
-  <p>Every fact is cited like [1]. If the catalogue can't support an answer, it says so instead of guessing.</p>
-  <svg class="gg-rib" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 C 330 16, 660 16, 1000 8" stroke="#7daba5" stroke-width="6" fill="none"/><path d="M0 16 C 330 24, 660 24, 1000 16" stroke="#b77e9b" stroke-width="6" fill="none"/><path d="M0 24 C 330 32, 660 32, 1000 24" stroke="#bd8063" stroke-width="6" fill="none"/><path d="M0 32 C 330 40, 660 40, 1000 32" stroke="#c5ad71" stroke-width="6" fill="none"/><path d="M0 40 C 330 48, 660 48, 1000 40" stroke="#7daba5" stroke-width="6" fill="none"/><path d="M0 48 C 330 56, 660 56, 1000 48" stroke="#b77e9b" stroke-width="6" fill="none"/><path d="M0 56 C 330 64, 660 64, 1000 56" stroke="#bd8063" stroke-width="6" fill="none"/><path d="M0 64 C 330 72, 660 72, 1000 64" stroke="#c5ad71" stroke-width="6" fill="none"/></svg>
-  <div class="gg-stats"><b>{idx_stats['products']:,}</b> products · <b>{len(data_stats['by_category'])}</b> categories · <b>{idx_stats['chunks']:,}</b> chunks · declines below <b>{MIN_SCORE}</b> similarity</div>
-</div>
-""", unsafe_allow_html=True)
-
-if "history" not in st.session_state:
-    st.session_state.history = []
 
 
 def esc(x):
     return html.escape(str(x if x is not None else ""))
 
 
-def format_answer(text):
-    """Escape the model's text, keep its markdown, and mark citations [n]."""
+def format_answer(text, sources):
+    """Escape the model's text, keep its markdown, and turn each [n] into a chip that sits
+    right beside the claim it supports. Hovering a chip shows the listing it points to."""
     t = esc(text).replace("$", "\\$")  # stop Streamlit reading prices as LaTeX
-    return re.sub(r"\[(\d+)\]", r"<span class='gg-cite'>[\1]</span>", t)
+
+    def chip(m):
+        n = int(m.group(1))
+        tip = ""
+        if 1 <= n <= len(sources):
+            p = sources[n - 1]["product"]
+            tip = f"{p.get('title', '')[:90]} · ${p.get('price_usd', 0):.2f}"
+        return f"<span class='gg-cite' title='{esc(tip)}'>{n}</span>"
+
+    return re.sub(r"\[(\d+)\]", chip, t)
 
 
 def render_sources(res):
     hits = res["sources"]
     if not hits:
-        st.caption("No catalogue listings matched.")
+        st.markdown("<div class='gg-src-h'>No catalogue listings matched this question.</div>",
+                    unsafe_allow_html=True)
         return
     cited = set(res.get("debug", {}).get("cited") or [])
     answered = res["status"] == "answered"
-    label = "The listings this answer used" if answered else "The closest listings it found, and did not use"
-    cards = []
+    label = "Sources" if answered else "Closest listings found (not used)"
+    rows = []
     for n, h in enumerate(hits, 1):
         p = h["product"]
         used = answered and (not cited or n in cited)
-        sim = max(0.0, min(1.0, h["score"]))
         rating = p.get("average_rating")
-        cards.append(
-            f"<div class='gg-card{'' if used else ' unused'}'>"
-            f"<div class='r' style='border:0;padding:0;margin:0'><span class='n'>[{n}]</span>"
-            f"<span class='f'>{esc(p.get('asin'))}</span></div>"
-            f"<div class='t'>{esc(p.get('title'))}</div>"
-            f"<div class='f'>{esc(p.get('brand') or 'Unknown brand')} · {esc(p.get('category'))}</div>"
-            f"<div class='r'><span>LISTED AT</span><b>${p['price_usd']:.2f}</b></div>"
-            f"<div class='r'><span>RATING</span><span>{esc(rating)}/5 · {p.get('rating_count', 0):,}</span></div>"
-            f"<div class='r'><span class='f'>similarity {h['score']:.2f}</span><a href='{esc(p.get('url'))}' target='_blank'>Amazon ↗</a></div>"
-            f"<div class='gg-sim'><i style='width:{sim * 100:.0f}%'></i></div></div>")
-    st.markdown(f"<div class='gg-src-h'>{label}</div><div class='gg-grid'>{''.join(cards)}</div>",
-                unsafe_allow_html=True)
-    with st.expander("Show the retrieved text the model read"):
+        rows.append(
+            f"<div class='gg-src{'' if used else ' unused'}'>"
+            f"<span class='n'>{n}</span>"
+            f"<span class='t'>{esc(p.get('title'))}</span>"
+            f"<span class='p'>${p['price_usd']:.2f}</span>"
+            f"<span class='m'>{esc(p.get('brand') or 'Unknown brand')} · {esc(rating)}★ "
+            f"({p.get('rating_count', 0):,} ratings) · similarity {h['score']:.2f} · "
+            f"<a href='{esc(p.get('url'))}' target='_blank'>Amazon ↗</a></span></div>")
+    st.markdown(f"<div class='gg-src-h'>{label}</div>{''.join(rows)}", unsafe_allow_html=True)
+    with st.expander("Retrieved text the model read"):
         for n, h in enumerate(hits, 1):
             st.markdown(f"**[{n}]** {h['product']['title'][:120]}")
             st.text(h["chunk"]["text"][:1500])
@@ -183,65 +226,83 @@ def render_result(res, seconds=None, cached=False):
         bits.append("filter " + ", ".join(f"{k.replace('_', ' ')} ${v:g}" for k, v in dbg["filters"].items()))
     if seconds is not None:
         bits.append("cached" if cached else f"{seconds:.1f} s")
-    meta = f"<span class='gg-meta'>{esc(' · '.join(bits))}</span>"
+    meta = esc(" · ".join(bits))
     if status == "answered":
         n = len(dbg.get("cited") or [])
-        st.markdown(f"<span class='gg-stamp gg-ok'>Grounded in the catalogue · {n} cited</span>{meta}", unsafe_allow_html=True)
-        st.markdown(f"<div class='gg-ans'>\n\n{format_answer(res['answer'])}\n\n</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='gg-status gg-ok'><b>Grounded · {n} cited</b> · {meta}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='gg-ans'>\n\n{format_answer(res['answer'], res['sources'])}\n\n</div>",
+                    unsafe_allow_html=True)
     elif status == "declined":
-        st.markdown(f"<span class='gg-stamp gg-no'>Not in our data, so it declines</span>{meta}", unsafe_allow_html=True)
-        st.info(res["answer"])
-        if dbg.get("decline_reason"):
-            st.caption(f"Why: {dbg['decline_reason']}")
+        st.markdown(f"<div class='gg-status gg-no'><b>Declined: not in our data</b> · {meta}</div>", unsafe_allow_html=True)
+        why = f"<div class='gg-why'>Why: {esc(dbg['decline_reason'])}</div>" if dbg.get("decline_reason") else ""
+        st.markdown(f"<div class='gg-decline'>{esc(res['answer']).replace('$', '&#36;')}</div>{why}", unsafe_allow_html=True)
     else:
-        st.markdown(f"<span class='gg-stamp gg-err'>Error</span>{meta}", unsafe_allow_html=True)
+        st.markdown(f"<div class='gg-status gg-err'><b>Error</b> · {meta}</div>", unsafe_allow_html=True)
         st.error(res["answer"])
     render_sources(res)
     if show_debug and dbg:
         st.json(dbg, expanded=False)
 
 
-# ---------- empty state ----------
-if not st.session_state.history:
-    st.markdown("<div class='gg-src-h'>Try a question. The last two should be declined.</div>",
-                unsafe_allow_html=True)
-    cols = st.columns(3)
-    for i, ex in enumerate(EXAMPLES):
-        if cols[i % 3].button(ex, use_container_width=True, key=f"ex{i}"):
-            st.session_state.pending = ex
+def run(question):
+    with st.chat_message("user", avatar=":material/person:"):
+        st.markdown(question)
+    with st.chat_message("assistant", avatar=":material/manage_search:"):
+        key = (question.strip().lower(), top_k)
+        cache = answer_cache()
+        t0 = time.time()
+        cached = key in cache
+        if cached:
+            res = cache[key]
+        else:
+            with st.spinner(f"Searching {idx_stats['chunks']:,} chunks and writing a cited answer..."):
+                try:
+                    res = answer(question, top_k=top_k)
+                except Exception as e:
+                    res = {"status": "error", "answer": f"Something went wrong: {e}",
+                           "sources": [], "debug": {}}
+            if res["status"] in ("answered", "declined"):
+                cache[key] = res
+        secs = time.time() - t0
+        render_result(res, secs, cached)
+    st.session_state.history.append({"q": question, "res": res, "s": secs, "cached": cached})
+
+
+PLACEHOLDER = "Ask about earbuds, cameras, chargers, TVs, e-readers..."
+pending = st.session_state.pop("pending", None)
+
+if not st.session_state.history and pending is None:
+    # ---------- opening screen: heading, one line, the input, three examples ----------
+    st.markdown(
+        "<div class='gg-top'><div class='gg-brand'>GadgetGuide</div>"
+        "<h1 class='gg-h'>What gadget are you looking for?</h1>"
+        f"<p class='gg-sub'>Compare prices, specs, and ratings from {idx_stats['products']:,} catalogued products.</p></div>",
+        unsafe_allow_html=True)
+    with st.container():  # inside a container the input renders inline, under the heading
+        q = st.chat_input(PLACEHOLDER, key="first_q")
+    with st.container(key="examples"):
+        cols = st.columns(len(EXAMPLES))
+        for col, (label, full) in zip(cols, EXAMPLES.items()):
+            if col.button(label, key=f"ex_{label}"):
+                st.session_state.pending = full
+                st.rerun()
+    if q is not None:
+        if q.strip():
+            st.session_state.pending = q
             st.rerun()
-
-for turn in st.session_state.history:
-    with st.chat_message("user"):
-        st.markdown(turn["q"])
-    with st.chat_message("assistant"):
-        render_result(turn["res"], turn.get("s"), turn.get("cached", False))
-
-question = st.chat_input("Ask about earbuds, cameras, chargers, TVs, e-readers...")
-question = question or st.session_state.pop("pending", None)
-
-if question is not None:
-    if not question.strip():
-        st.warning("Please type a question first.")
-    else:
-        with st.chat_message("user"):
-            st.markdown(question)
-        with st.chat_message("assistant"):
-            key = (question.strip().lower(), top_k)
-            cache = answer_cache()
-            t0 = time.time()
-            cached = key in cache
-            if cached:
-                res = cache[key]
-            else:
-                with st.spinner(f"Searching {idx_stats['chunks']:,} chunks and writing a cited answer..."):
-                    try:
-                        res = answer(question, top_k=top_k)
-                    except Exception as e:
-                        res = {"status": "error", "answer": f"Something went wrong: {e}",
-                               "sources": [], "debug": {}}
-                if res["status"] in ("answered", "declined"):
-                    cache[key] = res
-            secs = time.time() - t0
-            render_result(res, secs, cached)
-        st.session_state.history.append({"q": question, "res": res, "s": secs, "cached": cached})
+        else:
+            st.warning("Please type a question first.")
+else:
+    # ---------- conversation: history, then the input pinned to the bottom ----------
+    st.markdown("<div class='gg-brand'>GadgetGuide</div>", unsafe_allow_html=True)
+    for turn in st.session_state.history:
+        with st.chat_message("user", avatar=":material/person:"):
+            st.markdown(turn["q"])
+        with st.chat_message("assistant", avatar=":material/manage_search:"):
+            render_result(turn["res"], turn.get("s"), turn.get("cached", False))
+    question = st.chat_input(PLACEHOLDER, key="next_q") or pending
+    if question is not None:
+        if not question.strip():
+            st.warning("Please type a question first.")
+        else:
+            run(question)
