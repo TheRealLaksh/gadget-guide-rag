@@ -82,3 +82,4 @@ Target users: online shoppers comparing electronics who want spec/price/rating a
 - Citations: each [n] is a gold chip beside the claim it supports, and hovering shows the listing title and price. Sources are a compact numbered list; uncited ones are dimmed.
 - Sidebar collapsed into "How it works": dataset, pipeline, test results, the top-k slider, the retrieval-details toggle, refusal demos (iPhone 17 Pro India price, Delhi weather) and Clear chat.
 - rag/pipeline.py is unchanged. .streamlit/config.toml font is now sans-serif.
+- 07:50: added a glowing gold robot buddy above the heading. It floats, blinks and says "Hi! Ask me anything about gadgets 👋", and a mini version sits beside the brand during chat (pure SVG/CSS, respects reduced motion).

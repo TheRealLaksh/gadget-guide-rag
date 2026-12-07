@@ -76,6 +76,21 @@ h1,h2,h3{font-family:"Inter",sans-serif !important;letter-spacing:-.01em}
 .gg-side-h{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
 .gg-kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px;color:var(--dim)}
 .gg-kv b{color:var(--text);font-weight:500}
+
+/* mascot buddy */
+.gg-buddy{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px}
+.gg-bot{width:76px;height:76px;flex:0 0 76px;animation:gg-float 3.2s ease-in-out infinite;filter:drop-shadow(0 0 14px rgba(197,173,113,.55)) drop-shadow(0 0 32px rgba(197,173,113,.25))}
+.gg-bot .eye{animation:gg-blink 4.5s infinite;transform-origin:center;transform-box:fill-box}
+.gg-bot .ant{animation:gg-glow 1.8s ease-in-out infinite}
+.gg-bubble{position:relative;background:var(--panel);border:1px solid rgba(197,173,113,.45);color:var(--text);font-size:15px;font-weight:500;padding:9px 14px;border-radius:14px 14px 14px 4px;margin-bottom:34px;box-shadow:0 0 18px rgba(197,173,113,.15);animation:gg-pop .5s cubic-bezier(.2,1.4,.4,1) both .3s}
+.gg-mini{display:inline-flex;align-items:center;gap:8px}
+.gg-mini svg{width:26px;height:26px;filter:drop-shadow(0 0 6px rgba(197,173,113,.6))}
+@keyframes gg-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes gg-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes gg-glow{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes gg-pop{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.gg-bot,.gg-bot .eye,.gg-bot .ant,.gg-bubble{animation:none}}
+.gg-top{padding-top:8vh !important}
 </style>
 """, unsafe_allow_html=True)
 
@@ -247,7 +262,7 @@ def render_result(res, seconds=None, cached=False):
 def run(question):
     with st.chat_message("user", avatar=":material/person:"):
         st.markdown(question)
-    with st.chat_message("assistant", avatar=":material/manage_search:"):
+    with st.chat_message("assistant", avatar=":material/smart_toy:"):
         key = (question.strip().lower(), top_k)
         cache = answer_cache()
         t0 = time.time()
@@ -268,13 +283,16 @@ def run(question):
     st.session_state.history.append({"q": question, "res": res, "s": secs, "cached": cached})
 
 
+BOT_SVG = """<svg class='gg-bot' viewBox='0 0 80 80' aria-hidden='true'><defs><radialGradient id='gb' cx='40%' cy='35%' r='70%'><stop offset='0' stop-color='#f3e4b8'/><stop offset='1' stop-color='#c5ad71'/></radialGradient></defs><line x1='40' y1='14' x2='40' y2='6' stroke='#c5ad71' stroke-width='3' stroke-linecap='round'/><circle class='ant' cx='40' cy='5' r='4' fill='#fff3cf'/><rect x='12' y='14' width='56' height='48' rx='20' fill='url(#gb)'/><rect x='19' y='23' width='42' height='28' rx='12' fill='#202120'/><ellipse class='eye' cx='31' cy='36' rx='4' ry='5' fill='#fff3cf'/><ellipse class='eye' cx='49' cy='36' rx='4' ry='5' fill='#fff3cf'/><path d='M34 44 Q40 48 46 44' stroke='#fff3cf' stroke-width='2.4' fill='none' stroke-linecap='round'/><circle cx='24' cy='44' r='2.6' fill='#e3a08a' opacity='.7'/><circle cx='56' cy='44' r='2.6' fill='#e3a08a' opacity='.7'/><rect x='26' y='62' width='28' height='8' rx='4' fill='#c5ad71' opacity='.8'/></svg>"""
+
 PLACEHOLDER = "Ask about earbuds, cameras, chargers, TVs, e-readers..."
 pending = st.session_state.pop("pending", None)
 
 if not st.session_state.history and pending is None:
     # ---------- opening screen: heading, one line, the input, three examples ----------
     st.markdown(
-        "<div class='gg-top'><div class='gg-brand'>GadgetGuide</div>"
+        f"<div class='gg-top'><div class='gg-buddy'>{BOT_SVG}<div class='gg-bubble'>Hi! Ask me anything about gadgets 👋</div></div>"
+        "<div class='gg-brand'>GadgetGuide</div>"
         "<h1 class='gg-h'>What gadget are you looking for?</h1>"
         f"<p class='gg-sub'>Compare prices, specs, and ratings from {idx_stats['products']:,} catalogued products.</p></div>",
         unsafe_allow_html=True)
@@ -294,11 +312,12 @@ if not st.session_state.history and pending is None:
             st.warning("Please type a question first.")
 else:
     # ---------- conversation: history, then the input pinned to the bottom ----------
-    st.markdown("<div class='gg-brand'>GadgetGuide</div>", unsafe_allow_html=True)
+    mini = BOT_SVG.replace("class='gg-bot'", "")
+    st.markdown(f"<div class='gg-brand gg-mini'>{mini}GadgetGuide</div>", unsafe_allow_html=True)
     for turn in st.session_state.history:
         with st.chat_message("user", avatar=":material/person:"):
             st.markdown(turn["q"])
-        with st.chat_message("assistant", avatar=":material/manage_search:"):
+        with st.chat_message("assistant", avatar=":material/smart_toy:"):
             render_result(turn["res"], turn.get("s"), turn.get("cached", False))
     question = st.chat_input(PLACEHOLDER, key="next_q") or pending
     if question is not None:
