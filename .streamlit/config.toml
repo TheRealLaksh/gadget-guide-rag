@@ -4,7 +4,7 @@ primaryColor = "#c5ad71"
 backgroundColor = "#202120"
 secondaryBackgroundColor = "#2a2b29"
 textColor = "#fcf9f3"
-font = "serif"
+font = "sans-serif"
 
 [client]
 toolbarMode = "minimal"
