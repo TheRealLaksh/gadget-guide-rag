@@ -28,7 +28,7 @@ st.markdown("""
 :root{--paper:#ffffff;--panel:#f9f9f8;--warm:#f6f5f4;--rule:rgba(0,0,0,.1);--ink:#0d0d0d;--text:#1a1a1a;--muted:#757575;--blue:#0075de;--blue-d:#005bab;--blue-p:#e6f3fe;--lav:#eadbfa;--mint:#ddfcfa;--teal:#03c1ba;--peach:#ffe9d3;--orange:#ff6522;
 --shadow:0px 0.2px 1px 0px rgba(0,0,0,0.01),0px 0.8px 2.9px 0px rgba(0,0,0,0.02),0px 2px 7.8px 0px rgba(0,0,0,0.027),0px 4px 18px 0px rgba(0,0,0,0.04)}
 html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"], .stMarkdown, p, li, label, input, textarea, button {font-family:"Inter",-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif !important;font-feature-settings:"lnum"}
-.gg-top, .gg-ans, .gg-status, .gg-decline, .gg-why, .gg-src, .gg-src *, .gg-src-h, .gg-kv, .gg-kv *, .gg-side-h, .gg-brand, [data-testid="stChatMessage"] .stMarkdown *{font-family:"Inter",system-ui,sans-serif !important}
+.gg-top, .gg-ans, .gg-status, .gg-decline, .gg-why, .gg-src, .gg-src *, .gg-src-h, .gg-kv, .gg-kv *, .gg-side-h, .gg-brand, .gg-mini, .gg-pick *, .gg-load *, .gg-hint, [data-testid="stChatMessage"] .stMarkdown *{font-family:"Inter",system-ui,sans-serif !important}
 .stMarkdown p, .stMarkdown li {font-size:16px;line-height:1.5;color:var(--text)}
 [data-testid="stAppViewContainer"], [data-testid="stBottom"] > div, [data-testid="stBottomBlockContainer"]{background:var(--paper) !important}
 [data-testid="stHeader"]{background:rgba(255,255,255,.85);backdrop-filter:blur(6px)}
@@ -102,6 +102,30 @@ html, body, [data-testid="stAppViewContainer"], [data-testid="stSidebar"], .stMa
 @keyframes gg-wave{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-18deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-12deg)}}
 @keyframes gg-pop{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.gg-bot,.gg-bot .eye,.gg-bot .arm,.gg-bubble{animation:none}}
+
+.gg-h{font-family:"Inter",sans-serif !important}
+.gg-src a.t{color:var(--text);text-decoration:none}.gg-src a.t:hover{color:var(--blue);text-decoration:underline}
+a.gg-cite{text-decoration:none !important}a.gg-cite:hover{background:var(--blue) !important;color:#fff !important}
+.gg-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:14px 0 4px}
+.gg-pick{display:flex;flex-direction:column;gap:4px;background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:12px;text-decoration:none !important;color:var(--text) !important;box-shadow:var(--shadow);transition:box-shadow .2s cubic-bezier(.645,.045,.355,1),transform .2s}
+.gg-pick:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.08);border-color:rgba(0,117,222,.35)}
+.gg-pick .k{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.gg-pick .nm{font-size:14px;font-weight:600;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gg-pick .pr{font-size:17px;font-weight:700;color:var(--ink)}.gg-pick .pr em{font-style:normal;font-size:12px;font-weight:500;color:var(--muted);margin-left:6px}
+.gg-pick .go{font-size:12.5px;font-weight:500;color:var(--blue)}
+.gg-errbox{background:#fff4f2}
+.gg-load{background:var(--panel);border-radius:12px;padding:16px}
+.gg-steps{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;font-weight:500;margin-bottom:14px}
+.gg-steps span{display:inline-flex;align-items:center;gap:7px;color:#b4b4b0;animation:gg-step 3.6s infinite}
+.gg-steps span:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.gg-steps .s1{animation-delay:0s}.gg-steps .s2{animation-delay:1.2s}.gg-steps .s3{animation-delay:2.4s}
+@keyframes gg-step{0%,33%{color:var(--blue)}34%,100%{color:#b4b4b0}}
+.gg-load i{display:block;height:12px;border-radius:6px;margin:9px 0;background:linear-gradient(90deg,#ececea 0%,#f7f7f5 40%,#ececea 80%);background-size:300% 100%;animation:gg-shim 1.4s linear infinite}
+.gg-load .w90{width:90%}.gg-load .w75{width:75%}.gg-load .w60{width:60%}
+.gg-sk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.gg-sk b{height:64px;border-radius:10px;background:linear-gradient(90deg,#ececea 0%,#f7f7f5 40%,#ececea 80%);background-size:300% 100%;animation:gg-shim 1.4s linear infinite}
+@keyframes gg-shim{from{background-position:100% 0}to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.gg-load i,.gg-sk b,.gg-steps span{animation:none}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -204,11 +228,12 @@ def format_answer(text, sources):
 
     def chip(m):
         n = int(m.group(1))
-        tip = ""
         if 1 <= n <= len(sources):
             p = sources[n - 1]["product"]
             tip = f"{p.get('title', '')[:90]} · ${p.get('price_usd', 0):.2f}"
-        return f"<span class='gg-cite' title='{esc(tip)}'>{n}</span>"
+            return (f"<a class='gg-cite' href='{esc(p.get('url'))}' target='_blank' "
+                    f"title='{esc(tip)}'>{n}</a>")
+        return f"<span class='gg-cite'>{n}</span>"
 
     return re.sub(r"\[(\d+)\]", chip, t)
 
@@ -230,7 +255,7 @@ def render_sources(res):
         rows.append(
             f"<div class='gg-src{'' if used else ' unused'}'>"
             f"<span class='n'>{n}</span>"
-            f"<span class='t'>{esc(p.get('title'))}</span>"
+            f"<a class='t' href='{esc(p.get('url'))}' target='_blank'>{esc(p.get('title'))}</a>"
             f"<span class='p'>${p['price_usd']:.2f}</span>"
             f"<span class='m'>{esc(p.get('brand') or 'Unknown brand')} · {esc(rating)}★ "
             f"({p.get('rating_count', 0):,} ratings) · similarity {h['score']:.2f} · "
@@ -240,6 +265,25 @@ def render_sources(res):
         for n, h in enumerate(hits, 1):
             st.markdown(f"**[{n}]** {h['product']['title'][:120]}")
             st.text(h["chunk"]["text"][:1500])
+
+
+def render_picks(res):
+    """A quick strip of the products the answer actually cited: price, rating, a link."""
+    cited = res.get("debug", {}).get("cited") or []
+    cards = []
+    for n in cited[:4]:
+        if not 1 <= n <= len(res["sources"]):
+            continue
+        p = res["sources"][n - 1]["product"]
+        name = " ".join(str(p.get("title", "")).split()[:6])
+        cards.append(
+            f"<a class='gg-pick' href='{esc(p.get('url'))}' target='_blank'>"
+            f"<span class='k'><span class='gg-cite'>{n}</span>{esc(p.get('brand') or '')}</span>"
+            f"<span class='nm'>{esc(name)}</span>"
+            f"<span class='pr'>${p['price_usd']:.2f}<em>{esc(p.get('average_rating'))}★</em></span>"
+            f"<span class='go'>View on Amazon ↗</span></a>")
+    if cards:
+        st.markdown(f"<div class='gg-picks'>{''.join(cards)}</div>", unsafe_allow_html=True)
 
 
 def render_result(res, seconds=None, cached=False):
@@ -258,13 +302,19 @@ def render_result(res, seconds=None, cached=False):
         st.markdown(f"<div class='gg-status gg-ok'><span class='gg-tag'>Grounded · {n} cited</span>{meta}</div>", unsafe_allow_html=True)
         st.markdown(f"<div class='gg-ans'>\n\n{format_answer(res['answer'], res['sources'])}\n\n</div>",
                     unsafe_allow_html=True)
+        render_picks(res)
     elif status == "declined":
         st.markdown(f"<div class='gg-status gg-no'><span class='gg-tag'>Not in our data, so it declined</span>{meta}</div>", unsafe_allow_html=True)
         why = f"<div class='gg-why'>Why: {esc(dbg['decline_reason'])}</div>" if dbg.get("decline_reason") else ""
         st.markdown(f"<div class='gg-decline'>{esc(res['answer']).replace('$', '&#36;')}</div>{why}", unsafe_allow_html=True)
     else:
         st.markdown(f"<div class='gg-status gg-err'><span class='gg-tag'>Something went wrong</span>{meta}</div>", unsafe_allow_html=True)
-        st.error(res["answer"])
+        raw = str(res.get("answer", ""))
+        busy = any(k in raw for k in ("429", "RESOURCE_EXHAUSTED", "quota", "rate"))
+        msg = ("The answer model is busy right now (free-tier rate limit). Wait about 10 seconds and ask again."
+               if busy else "We couldn't finish this answer. Please try again in a moment.")
+        st.markdown(f"<div class='gg-decline gg-errbox'>{esc(msg)}<div class='gg-why'>Details: {esc(raw[:200])}</div></div>",
+                    unsafe_allow_html=True)
     render_sources(res)
     if show_debug and dbg:
         st.json(dbg, expanded=False)
@@ -281,12 +331,19 @@ def run(question):
         if cached:
             res = cache[key]
         else:
-            with st.spinner(f"Searching {idx_stats['chunks']:,} chunks and writing a cited answer..."):
-                try:
-                    res = answer(question, top_k=top_k)
-                except Exception as e:
-                    res = {"status": "error", "answer": f"Something went wrong: {e}",
-                           "sources": [], "debug": {}}
+            loader = st.empty()
+            loader.markdown(
+                "<div class='gg-load'><div class='gg-steps'>"
+                f"<span class='s1'>Searching {idx_stats['chunks']:,} chunks</span>"
+                "<span class='s2'>Picking the 5 best products</span>"
+                "<span class='s3'>Writing a cited answer</span></div>"
+                "<i class='w90'></i><i class='w75'></i><i class='w60'></i>"
+                "<div class='gg-sk'><b></b><b></b><b></b></div></div>", unsafe_allow_html=True)
+            try:
+                res = answer(question, top_k=top_k)
+            except Exception as e:
+                res = {"status": "error", "answer": f"{e}", "sources": [], "debug": {}}
+            loader.empty()
             if res["status"] in ("answered", "declined"):
                 cache[key] = res
         secs = time.time() - t0
